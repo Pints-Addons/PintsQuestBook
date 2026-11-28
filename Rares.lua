@@ -230,13 +230,25 @@ function NS.RenderRares()
     return
   end
   Rt.title:SetText(r[1])
-  Rt.sub:SetText(((r[2] ~= "" and ("<" .. r[2] .. ">  ") or "") .. "Level " .. LevelText(r) .. (r[5] == 1 and " (rare elite)" or " (rare)")))
+  -- (named creatures listed for the quest their drop starts aren't always rares)
+  local kind = r[5] == 1 and " (rare elite)" or " (rare)"
+  if r.qs == "added" then kind = r[5] == 1 and " (elite - drops a quest)" or " (drops a quest)" end
+  Rt.sub:SetText(((r[2] ~= "" and ("<" .. r[2] .. ">  ") or "") .. "Level " .. LevelText(r) .. kind))
   local n = math.floor(#Points(r) / 3)
   local lines = {}
   lines[#lines + 1] = (TYPE[r[6]] or "Creature") .. ", found in " .. zn .. (n > 1 and (" at " .. n .. " places - it wanders between them.") or ".")
   local s = rec.slain[selected]
   lines[#lines + 1] = s and ("You have slain it " .. s.n .. (s.n == 1 and " time" or " times") .. ", last " .. Ago(s.t) .. ".") or "You have not slain it yet."
   if rec.seen[selected] then lines[#lines + 1] = "Last seen " .. Ago(rec.seen[selected]) .. "." end
+  -- a drop that starts a quest
+  for k = 1, #(r[8] or {}), 2 do
+    local qi = D.qitem and D.qitem[r[8][k]]
+    if qi then
+      local Q = NS.Data and NS.Data()
+      local qt = Q and Q.quests[qi[1]] and Q.quests[qi[1]][1] or ("quest " .. qi[1])
+      lines[#lines + 1] = "|cff8a5a00Its drop starts \"" .. qt .. "\".|r"
+    end
+  end
   Rt.body:SetText(table.concat(lines, "\n"))
   local loot = r[8]
   local yy = -208
@@ -249,6 +261,7 @@ function NS.RenderRares()
     lr.icon:SetTexture((GetItemIcon and GetItemIcon(item)) or "Interface\\Icons\\INV_Misc_QuestionMark")
     lr.name:SetText("|cff" .. (QUALITY[info and info[2] or 2] or "ffffff") .. (info and info[1] or ("item " .. item)) .. "|r")
     lr.pct:SetText((pct >= 1 and math.floor(pct + 0.5) or pct) .. "%")
+    if D.qitem and D.qitem[item] then lr.name:SetText(lr.name:GetText() .. "  |cff8a5a00(starts a quest)|r") end
     lr:ClearAllPoints(); lr:SetPoint("TOPLEFT", 54, yy); lr:Show()
     yy = yy - 28
   end

@@ -378,6 +378,8 @@ end
 function PintsStorybookPinMixin:OnMouseEnter()
   local p = self.p
   if not p then return end
+  -- a giver who walks a route (or a creature whose drop starts the quest): show the path while hovering, on the world map
+  if self:GetParent() ~= Minimap and (p.kind == "qavail" or p.kind == "qturn") and NS.HoverPaths then NS.HoverPaths(p.quests, p.kind) end
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
   -- on the world map a plain click belongs to the map (zoom in / out); the icons take Ctrl-clicks there
   local C = (self:GetParent() ~= Minimap) and "Ctrl-" or ""
@@ -424,7 +426,7 @@ function PintsStorybookPinMixin:OnMouseEnter()
   end
   GameTooltip:Show()
 end
-function PintsStorybookPinMixin:OnMouseLeave() GameTooltip:Hide() end
+function PintsStorybookPinMixin:OnMouseLeave() GameTooltip:Hide(); if NS.HoverPaths then NS.HoverPaths(nil) end end
 -- (no longer used: moving the map from add-on code "tainted" it, and the game then blocked its own quest icons in a
 -- fight. World map icons now only take clicks while Ctrl is held - see ClickWithCtrl - so plain clicks reach the map.)
 local function PassToMap(pin, button)

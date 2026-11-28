@@ -56,6 +56,27 @@ local function Patrols()
   return out
 end
 
+-- hovering a "!" (or "?") on the map: the path of the one who gives (or takes) its quests, shown while you hover -
+-- even with quest-area shading off
+local hoverPaths, hoverRoam
+local ROAM_YARDS = 38
+function NS.HoverPaths(quests, kind)
+  local P, R, list, roam = _G.PintsQuestPatrols, _G.PintsRareData, nil, nil
+  if quests then
+    for _, qid in ipairs(quests) do
+      local i = P and ((kind == "qturn" and P.take[qid]) or (kind ~= "qturn" and P.give[qid]))
+      if i and P.paths[i] then list = list or {}; list[i] = true
+      elseif kind ~= "qturn" and R and R.qnpc and R.qnpc[qid] and R.rares[R.qnpc[qid]] then
+        -- no set route (it wanders): every place it's been seen, as a soft area
+        roam = roam or {}; roam[R.qnpc[qid]] = true
+      end
+    end
+  end
+  if not list and not hoverPaths and not roam and not hoverRoam then return end
+  hoverPaths, hoverRoam = list, roam
+  if WorldMapFrame and WorldMapFrame:IsShown() and NS.DrawMapAreas then NS.DrawMapAreas() end
+end
+
 ---------------------------------------------------------------- world map
 local overlay, mapTex, mapBlobs = nil, {}, {}
 local function Canvas()
@@ -189,6 +210,57 @@ function NS.DrawMapAreas()
             t:SetVertexColor(1, 0.82, 0, MAP_ALPHA)
             t:Show()
             mapBlobs[n] = { x, y, px, py, o.tip }
+          end
+        end
+      end
+    end
+  end
+  -- the hovered "!"'s wanderer: where it's been seen
+  if hoverRoam and info and (info.mapType or 0) >= 3 and NS.Locate then
+    local zw, zh = ZoneYards(mapID)
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    if zw and zw > 0 and w > 0 then
+      local rx, ry = ROAM_YARDS / zw * w, ROAM_YARDS / zh * h
+      for id in pairs(hoverRoam) do
+        local sp = _G.PintsRareData.rares[id][7] or {}
+        for k = 1, #sp - 2, 3 do
+          local _, mid, x, y = NS.Locate(sp[k], sp[k + 1], sp[k + 2])
+          if mid and mid ~= mapID and NS.MapProject then x, y = NS.MapProject(mid, x, y, mapID); mid = x and mapID end
+          if mid == mapID then
+            n = n + 1
+            local t = MapTex(n)
+            x, y = x / 100 * w, y / 100 * h
+            t:ClearAllPoints(); t:SetPoint("CENTER", overlay, "TOPLEFT", x, -y)
+            t:SetSize(rx * 2, ry * 2)
+            t:SetVertexColor(1, 0.82, 0, MAP_ALPHA * 0.8)
+            t:Show()
+          end
+        end
+      end
+    end
+  end
+  -- the hovered "!"'s path (unless it's shaded already)
+  if hoverPaths and info and (info.mapType or 0) >= 3 and NS.Locate then
+    local zw, zh = ZoneYards(mapID)
+    local w, h = canvas:GetWidth(), canvas:GetHeight()
+    local shown = On() and Patrols() or {}
+    if zw and zw > 0 and w > 0 then
+      local px, py = PATROL_YARDS / zw * w, PATROL_YARDS / zh * h
+      for i in pairs(hoverPaths) do
+        local p = _G.PintsQuestPatrols.paths[i]
+        if p and not shown[i] then
+          for k = 3, #p - 1, 2 do
+            local _, mid, x, y = NS.Locate(p[2], p[k], p[k + 1])
+            if mid and mid ~= mapID and NS.MapProject then x, y = NS.MapProject(mid, x, y, mapID); mid = x and mapID end
+            if mid == mapID then
+              n = n + 1
+              local t = MapTex(n)
+              x, y = x / 100 * w, y / 100 * h
+              t:ClearAllPoints(); t:SetPoint("CENTER", overlay, "TOPLEFT", x, -y)
+              t:SetSize(px * 2, py * 2)
+              t:SetVertexColor(1, 0.82, 0, MAP_ALPHA)
+              t:Show()
+            end
           end
         end
       end

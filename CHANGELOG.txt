@@ -1,5 +1,14 @@
 Pint's Quest Book - Changelog
 
+v1.9.18
+- Hovering a "!" (or "?") on the world map shows the path of the one who gives (or takes) its quests, when they
+  walk a set route - even with quest-area shading turned off. For a creature whose drop starts the quest and that
+  wanders (Silithid Harvester, Owatanka), it shades everywhere it's been seen instead.
+- Rare finder: the creatures whose drop starts a quest are listed with the rares and get the alert when you come
+  across them - Owatanka, Lakota'mani, Washte Pawne, Gazz'uz, Sharptalon, Shadumbra, Ursangous, Tideress, Galak
+  Messenger, Xavaric, Noboru the Cudgel and more. Their page (and Silithid Harvester's, Aean Swiftriver's and the other
+  rares that drop one) says which quest the drop starts, and the quest item stays on the loot list on WoW Forever.
+
 v1.9.17
 - WoW Forever: quests only one Skyborne people can take are left off for the other - Stolen Supplies (Danarii
   Bellowveil, Zephras Isle) is High Order only, so a Windshaper no longer sees it.
