@@ -1,5 +1,13 @@
 Pint's Quest Book - Changelog
 
+v1.9.19
+- WoW Forever: Elaena Moonwhisper's quests on Mount Hyjal come in order - Siphoned Ephemeral Essence, then Drawing Down
+  the Malevolent, then As the Crow Flies.
+- WoW Forever: Maerion's Misery (Maerion Thaelemaches, Mount Hyjal) waits for Demon Hunter's Hunter, the quest from
+  Loramus Thalipedes in Azshara that sends you to him.
+- WoW Forever: Gorn One Eye's quests (Timbermaw Hold) wait for the step before them - Chieftain Bloodmaw after
+  Timbermaw Reinforcements, Blackmaw Counter-Offensive after Chieftain Bloodmaw, then Blackmaw Reclamation.
+
 v1.9.18
 - Hovering a "!" (or "?") on the world map shows the path of the one who gives (or takes) its quests, when they
   walk a set route - even with quest-area shading turned off. For a creature whose drop starts the quest and that

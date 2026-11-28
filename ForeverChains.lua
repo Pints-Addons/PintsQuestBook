@@ -26,4 +26,10 @@ for id, prev in pairs({
 }) do if not C[id] then C[id] = prev end end
 -- steps found from guides rather than the givers (wow-professions.com: Threading a Solution needs Blight No More done;
 -- Executor Arren's The Adventurer comes after his The Scarlet Crusade, as its text says)
-for id, prev in pairs({ [95769] = 95026, [96656] = 381 }) do if not C[id] then C[id] = prev end end
+-- Gorn One Eye's Timbermaw chain (Wowhead's series): Timbermaw Reinforcements > Chieftain Bloodmaw > Blackmaw
+-- Counter-Offensive > Blackmaw Reclamation
+for id, prev in pairs({ [95769] = 95026, [96656] = 381, [87346] = 86798, [86814] = 87346, [92065] = 86814,
+	[97009] = 91877, [96003] = 92960, [96025] = 96003 }) do if not C[id] then C[id] = prev end end
+-- (Maerion's Misery: Maerion Thaelemaches isn't at his spot on Mount Hyjal until Demon Hunter's Hunter sends you to him)
+-- (Elaena Moonwhisper, Mount Hyjal: Siphoned Ephemeral Essence > Drawing Down the Malevolent > As the Crow Flies -
+-- "Thank you for your help")
