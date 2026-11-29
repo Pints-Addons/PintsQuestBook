@@ -202,8 +202,20 @@ local function AddBand(g, q)
   local b = Band(q)
   if not g.band or b < g.band then g.band = b end
 end
+-- repeatable quests (turn-ins you can do again and again, like Bounty Hunter Kolark's Thorium Shells): a blue "?", as
+-- the game itself shows over the NPC, instead of a "!"
+local REPEATABLE = { [7341] = true }               -- A Fair Trade (Thorium Shells, Orgrimmar)
+local REPEAT_TITLE = { ["A Fair Trade"] = true }
+function NS.Repeatable(id)
+  if REPEATABLE[id] then return true end
+  local D = NS.Data and NS.Data()
+  local q = D and D.quests[id]
+  return q and REPEAT_TITLE[q[1]] or false
+end
+local function QIcon(p) return (p.kind == "qavail" and p.rep) and ICON.qturn or ICON[p.cat or p.kind] or ICON.repair end
 local function TintBang(tex, p)
-  if p.kind == "qavail" and p.low then tex:SetDesaturated(true); tex:SetVertexColor(0.85, 0.85, 0.85)
+  if p.kind == "qavail" and p.rep then tex:SetDesaturated(true); tex:SetVertexColor(0.35, 0.7, 1)
+  elseif p.kind == "qavail" and p.low then tex:SetDesaturated(true); tex:SetVertexColor(0.85, 0.85, 0.85)
   elseif p.kind == "qavail" and p.again then tex:SetDesaturated(true); tex:SetVertexColor(0.35, 0.7, 1)
   elseif p.kind == "qavail" and p.band then local c = BANG[p.band]; tex:SetDesaturated(false); tex:SetVertexColor(c[1], c[2], c[3])
   else tex:SetDesaturated(false); tex:SetVertexColor(1, 1, 1) end
@@ -256,6 +268,8 @@ local function QuestPins(mapID, m, continent)
     AddBand(g, q)
     if kind ~= "qavail" or not NS.IsTrivial(q[2]) then g.low = false end
     -- a giver whose quests here are all repeatable ones you've already done gets a blue "!"
+    if g.rep == nil then g.rep = true end
+    if kind ~= "qavail" or not NS.Repeatable(id) then g.rep = false end
     if g.again == nil then g.again = true end
     if kind ~= "qavail" or not (NS.DoneBefore and NS.DoneBefore(id)) then g.again = false end
   end
@@ -340,7 +354,7 @@ function PintsStorybookPinMixin:PintsAcquire(p)
   local size = (quest and 20 or 15) * k
   self:SetSize(size, size)
   self:SetAlpha(m.mapAlpha or 1)
-  self.icon:SetTexture(ICON[p.cat or p.kind] or ICON.repair)
+  self.icon:SetTexture(QIcon(p))
   self.icon:ClearAllPoints()
   if p.kind == "qavail" then
     -- quests to pick up: just the yellow !, at full strength (no badge)
@@ -796,6 +810,7 @@ local function Gather(cont, px, py)
       g.quests[#g.quests + 1] = id
       if D.quests[id].checked or (D.quests[id].wh and not D.quests[id].whMoved) then g.unv = false end
       if kind == "qavail" then g.low = (g.low ~= false) and NS.IsTrivial(D.quests[id][2]) or false end
+      if kind == "qavail" then g.rep = (g.rep ~= false) and NS.Repeatable(id) or false end
       AddBand(g, D.quests[id])
     end
     for id in pairs(NS.Valid) do
@@ -843,7 +858,7 @@ local function Draw()
       local sx, sy = x / radius * half, y / radius * half
       local close = math.sqrt(sx * sx + sy * sy) < 11 * k
       b:SetAlpha((mm.miniAlpha or 1) * (close and 0.15 or 1) )
-      b.icon:SetTexture(ICON[p.cat or p.kind] or ICON.repair)
+      b.icon:SetTexture(QIcon(p))
       if quest then b.icon:SetTexCoord(0, 1, 0, 1) else b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
       TintBang(b.icon, p)
       b:ClearAllPoints(); b:SetPoint("CENTER", Minimap, "CENTER", x / radius * half, y / radius * half)

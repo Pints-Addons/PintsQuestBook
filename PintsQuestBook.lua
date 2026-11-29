@@ -456,11 +456,16 @@ QB.ArrowTo = function(...) if NS.ArrowTo then return NS.ArrowTo(...) end end
 NS.Waypoint = function(...) return Waypoint(...) end
 
 ---------------------------------------------------------------- quest status
+-- titles of the quests in your log: WoW Forever gives some quests new IDs (An Earnest Proposition, one per class), so
+-- the book's copy of a quest you already carry under another ID counts as in your log too
+local logTitle = {}
 local function RefreshStatus()
-  wipe(inLog); wipe(logIdx)
+  wipe(inLog); wipe(logIdx); wipe(logTitle)
   if GetNumQuestLogEntries then
     for i = 1, (GetNumQuestLogEntries() or 0) do
-      local _, _, _, isHeader, _, isComplete, _, qid = GetQuestLogTitle(i)
+      local title, _, _, isHeader, _, isComplete, _, qid = GetQuestLogTitle(i)
+      -- (only quests the book doesn't know by their ID - a known quest with a shared title is a different quest)
+      if not isHeader and type(title) == "string" and not (issecretvalue and issecretvalue(title)) and not (qid and Q(qid)) then logTitle[title] = true end
       if not isHeader and qid then inLog[qid] = (isComplete == 1 or isComplete == true) and "done" or "active"; logIdx[qid] = i end
     end
   end
@@ -503,7 +508,11 @@ local function WarmDone()
   end)
 end
 -- "done" | "log" | "ready" (turn in) | "available" | "later" (level) | "locked" (earlier step first) | "event" (holiday)
-local EVENT_SORT = { [-22] = true, [-284] = true, [-364] = true, [-366] = true, [-369] = true }
+local EVENT_SORT = { [-22] = true, [-284] = true, [-364] = true, [-365] = true, [-366] = true, [-369] = true }
+-- (-365: the Ahn'Qiraj War Effort - "The Horde/Alliance Needs Your Help!" - not running; no holiday turns it on)
+-- quests filed under a town that belong to an event: the Darkmoon Faire heralds (Kruban Darkblade, Melnan Darkstone)
+-- only walk the capitals in the days before the Faire
+local EVENT_Q = { [7905] = -364, [7926] = -364 }
 -- which holidays are on today: the in-game calendar if this game has one, otherwise the fixed-date ones by the date
 local ACTIVE_SORT = {}
 local HOLIDAY = { ["Lunar Festival"] = -366, ["Darkmoon Faire"] = -364, ["Midsummer Fire Festival"] = -369, ["Children's Week"] = -284,
@@ -643,9 +652,11 @@ local function Status(id)
   end
   if PastIt(id) then return "passed" end
   local q = Q(id)
+  if q and logTitle[q[1]] then return "passed" end      -- (the same quest, in your log under another ID)
   if (q[3] or 0) > UnitLevel("player") then return "later" end
   -- holiday quests (Lunar Festival elders, Darkmoon Faire, Children's Week...) can't be taken outside their event
-  if EVENT_SORT[q[4] or 0] and not db.showEvents and not ACTIVE_SORT[q[4]] then return "event" end
+  local sort = EVENT_Q[id] or q[4] or 0
+  if EVENT_SORT[sort] and not db.showEvents and not ACTIVE_SORT[sort] then return "event" end
   if q[7] > 0 and valid[q[7]] and not IsDone(q[7]) and not DURING[id] then return "locked" end
   if q[7] > 0 and not valid[q[7]] and not DURING[id] then
     local a = AltPrev(id, q)

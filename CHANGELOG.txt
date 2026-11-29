@@ -1,6 +1,18 @@
 Pint's Quest Book - Changelog
 
+v1.9.21
+- Map and minimap: repeatable quests (Bounty Hunter Kolark's A Fair Trade, Thorium Shells, in Orgrimmar) show a blue
+  "?" - as the game shows over the NPC - instead of a yellow "!".
+- The Darkmoon Faire (Kruban Darkblade / Melnan Darkstone, walking the capitals) only shows while the Faire is on, and
+  the Ahn'Qiraj War Effort's "The Horde Needs Your Help!" / "The Alliance Needs Your Help!" (Senior Sergeant Kai'jin
+  and the rest) stay off the map - the War Effort isn't running.
+- A quest you already carry under WoW Forever's own ID (An Earnest Proposition, one per class) no longer also shows
+  as one to pick up from Mokvar or Deliana.
+- Tracker: a PvP tab beside Quests and Writs (with Pint's Battlegrounds): queue, invite, gate, node and flag timers in
+  the tracker instead of on their own bar.
+
 v1.9.20
+- WoW Forever: Challenger of the Gods (the Bookshelf, Mount Hyjal) only shows once you have Ve'han's Fall.
 - WoW Forever: fixed an error on reaching level 60 ("bad argument #2 ... C_Timer.After") when the book asks for your
   time played.
 - Quests that follow a step another class or faction does differently wait for your own version of it: Burning Blade

@@ -370,7 +370,7 @@ local function Build()
   T.writs = CreateFrame("Frame", nil, T.wscroll); T.writs:SetSize(WIDTH, 1)
   T.wscroll:SetScrollChild(T.writs)
   T.tabs = {}
-  for k, info in ipairs({ { "quests", "Quests" }, { "writs", "Writs" } }) do
+  for k, info in ipairs({ { "quests", "Quests" }, { "writs", "Writs" }, { "pvp", "PvP" } }) do
     local tb = CreateFrame("Button", nil, T, "BackdropTemplate")
     tb:SetSize(64, 18)
     tb:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
@@ -607,9 +607,21 @@ function NS.RefreshTracker()
     })
   end
   local writTab = WR and d.trackerTab == "writs"
+  -- the PvP tab: Pint's Battlegrounds' timers (queues, nodes, flags) drawn in the tracker
+  local PBG = _G.PintsBattlegrounds
+  local pvpTab = PBG and PBG.Embed and d.trackerTab == "pvp"
+  if not pvpTab and PBG and PBG.Unembed then PBG.Unembed() end
+  local cur = (writTab and "writs") or (pvpTab and "pvp") or "quests"
+  local x = nil
   for _, tb in ipairs(T.tabs) do
-    tb:SetShown(WR and true or false)
-    local on = (tb.key == "writs") == (writTab and true or false)
+    local avail = (tb.key == "quests" and (WR or PBG)) or (tb.key == "writs" and WR) or (tb.key == "pvp" and PBG and PBG.Embed)
+    tb:SetShown(avail and true or false)
+    if avail then
+      tb:ClearAllPoints()
+      if x then tb:SetPoint("LEFT", x, "RIGHT", 2, 0) else tb:SetPoint("BOTTOMLEFT", T, "TOPLEFT", 0, 0) end
+      x = tb
+    end
+    local on = tb.key == cur
     tb:SetBackdropColor(0, 0, 0, on and 0.7 or 0.35)
     tb.fs:SetTextColor(on and 1 or 0.6, on and 0.82 or 0.6, on and 0 or 0.6)
     tb.line:SetShown(on)
@@ -738,9 +750,19 @@ function NS.RefreshTracker()
   if (T.sizing or d.trackerMin) and not InCombatLockdown() then for _, ib in ipairs(itemBtns) do ib:Hide() end end
   if T.sizing then return end
   T.grip:SetShown(not d.trackerLocked and not d.trackerMin)
-  T.all:SetShown(not writTab)
-  T.book:SetShown(not writTab)     -- (the Quest Book button only on the Quests tab: the writ title needs the room)
+  T.all:SetShown(not writTab and not pvpTab)
+  T.book:SetShown(not writTab and not pvpTab)     -- (the Quest Book button only on the Quests tab: the writ title needs the room)
   T.wref:SetShown(writTab and true or false)
+  if pvpTab then
+    for _, b in ipairs(btns) do b:Hide() end
+    PlaceItems({})
+    T.wscroll:Hide()
+    T.title:SetText("Battlegrounds")
+    if d.trackerMin then PBG.Unembed(); T:SetHeight(24); return end
+    local h = PBG.Embed(T, function() if T:IsShown() then NS.RefreshTracker() end end) or 0
+    T:SetHeight(24 + math.max(20, h) + 8)
+    return
+  end
   if writTab then
     -- the writ route in place of the quests
     for _, b in ipairs(btns) do b:Hide() end

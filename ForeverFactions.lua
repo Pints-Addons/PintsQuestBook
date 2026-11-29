@@ -55,3 +55,16 @@ if R and R.q then
 		R.q[id] = R.q[id] or { need[1], need[2], 0, 0, 0, 0, 0 }
 	end
 end
+
+-- quests offered once another is in your log (or done): Challenger of the Gods (the Bookshelf, Mount Hyjal) only once
+-- you have Ve'han's Fall (Wowhead comments)
+if R and R.q and R.c then
+	local n = 900000
+	for id, host in pairs({ [93521] = 92833 }) do
+		n = n + 3
+		R.c[n + 1] = { 9, host, 0, 0, 0, 0 }            -- in your log
+		R.c[n + 2] = { 8, host, 0, 0, 0, 0 }            -- or handed in
+		R.c[n] = { -2, n + 1, n + 2, 0, 0, 0 }
+		if not R.q[id] then R.q[id] = { 0, 0, 0, 0, 0, 0, n } end
+	end
+end
