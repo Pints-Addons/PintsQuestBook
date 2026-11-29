@@ -366,7 +366,8 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   elseif event == "TIME_PLAYED_MSG" then
     if UnitLevel("player") >= 60 and not st.stats.played60 and a1 then st.stats.played60 = a1 end
   elseif event == "PLAYER_LEVEL_UP" and a1 == 60 then
-    if RequestTimePlayed then C_Timer.After(2, RequestTimePlayed) end
+    -- (a wrapper: on WoW Forever the game's own function can't be handed to a timer directly)
+    if RequestTimePlayed then C_Timer.After(2, function() pcall(RequestTimePlayed) end) end
   end
   Soon()
 end)

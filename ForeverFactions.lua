@@ -47,3 +47,11 @@ if R and R.q then
 		R.q[id] = R.q[id] or { 0, 0, 2747, 0, 0, 0, 0 }
 	end
 end
+
+-- quests a profession opens (Wowhead's WoW Forever pages and comments): A Pain in the Neck (Pa'zula, Sen'jin Village)
+-- only appears to enchanters
+if R and R.q then
+	for id, need in pairs({ [96873] = { 333, 1 } }) do
+		R.q[id] = R.q[id] or { need[1], need[2], 0, 0, 0, 0, 0 }
+	end
+end

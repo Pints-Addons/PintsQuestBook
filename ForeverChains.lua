@@ -29,7 +29,9 @@ for id, prev in pairs({
 -- Gorn One Eye's Timbermaw chain (Wowhead's series): Timbermaw Reinforcements > Chieftain Bloodmaw > Blackmaw
 -- Counter-Offensive > Blackmaw Reclamation
 for id, prev in pairs({ [95769] = 95026, [96656] = 381, [87346] = 86798, [86814] = 87346, [92065] = 86814,
-	[97009] = 91877, [96003] = 92960, [96025] = 96003 }) do if not C[id] then C[id] = prev end end
+	[97009] = 91877, [96003] = 92960, [96025] = 96003,
+	[93422] = 93127 }) do if not C[id] then C[id] = prev end end
 -- (Maerion's Misery: Maerion Thaelemaches isn't at his spot on Mount Hyjal until Demon Hunter's Hunter sends you to him)
 -- (Elaena Moonwhisper, Mount Hyjal: Siphoned Ephemeral Essence > Drawing Down the Malevolent > As the Crow Flies -
 -- "Thank you for your help")
+-- (Blackthorne Blackout, Rhylin Stonethorn: after Summit Sentries - Wowhead comments)

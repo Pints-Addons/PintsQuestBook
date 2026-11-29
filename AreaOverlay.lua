@@ -347,6 +347,30 @@ end
 -- the minimap's hover tooltip (our own, so nothing else that holds the game's tooltip can block it)
 local MT = CreateFrame("GameTooltip", "PintsQuestBookMiniTip", UIParent, "GameTooltipTemplate")
 MT:SetFrameStrata("TOOLTIP")
+-- tracking herbs or minerals? The game draws its gathering dots under add-on graphics (they can't be put on top), so
+-- while you track either, the quest shading on the minimap goes much fainter and the dots show through it
+local TRACK_NAMES
+local function TrackingNodes()
+  if not TRACK_NAMES then
+    TRACK_NAMES = {}
+    local GSI = GetSpellInfo or function(id) local i = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(id); return i and i.name end
+    for _, id in ipairs({ 2383, 2580 }) do local n = GSI(id); if n then TRACK_NAMES[n] = true end end
+  end
+  if C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo then
+    for i = 1, (C_Minimap.GetNumTrackingTypes() or 0) do
+      local info = C_Minimap.GetTrackingInfo(i)
+      local name, active
+      if type(info) == "table" then name, active = info.name, info.active else name, _, active = C_Minimap.GetTrackingInfo(i) end
+      if active and name and TRACK_NAMES[name] then return true end
+    end
+  elseif GetTrackingTexture then
+    local tex = GetTrackingTexture()
+    return tex == 133939 or tex == 136025 or (type(tex) == "string" and (tex:find("Herb") or tex:find("Mining") or tex:find("Ore")) and true) or false
+  end
+  return false
+end
+local trackAt, tracking = 0, false
+
 local function DrawMini()
   if not Minimap or not Minimap:IsVisible() then return end
   if not mini then
@@ -380,6 +404,8 @@ local function DrawMini()
     local cs, sn = rot and math.cos(rot) or 1, rot and math.sin(rot) or 0
     local size = R_YARDS / radius * half * 2
     local alpha = MINI_ALPHA * (d.map.miniAlpha or 1)
+    if GetTime() - trackAt > 1 then trackAt = GetTime(); local ok, t = pcall(TrackingNodes); tracking = ok and t end
+    if tracking and d.map.nodeFade ~= false then alpha = alpha * 0.35 end
     -- you: always the middle of the minimap; party members: where they are (when the game says)
     if holes[1] then
       holes[1]:ClearAllPoints(); holes[1]:SetSize(24, 24); holes[1]:SetPoint("CENTER", Minimap, "CENTER", 0, 0)

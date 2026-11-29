@@ -1,5 +1,17 @@
 Pint's Quest Book - Changelog
 
+v1.9.20
+- WoW Forever: fixed an error on reaching level 60 ("bad argument #2 ... C_Timer.After") when the book asks for your
+  time played.
+- Quests that follow a step another class or faction does differently wait for your own version of it: Burning Blade
+  Medallion (Zureetha Fargaze, Valley of Trials) no longer shows for a new warlock before their own Vile Familiars.
+- WoW Forever: A Pain in the Neck (Pa'zula, Sen'jin Village) only shows for enchanters, as in game.
+- WoW Forever: quests that need a profession skill check your professions properly (the book couldn't read them
+  there, so it showed those quests to everyone).
+- Minimap: while you're tracking herbs or minerals, the quest-area shading goes much fainter so the gathering dots show
+  through it (the game draws those dots underneath add-on graphics, so they can't be put on top).
+- WoW Forever: Blackthorne Blackout (Rhylin Stonethorn, Mount Hyjal) waits for Summit Sentries.
+
 v1.9.19
 - WoW Forever: Elaena Moonwhisper's quests on Mount Hyjal come in order - Siphoned Ephemeral Essence, then Drawing Down
   the Malevolent, then As the Crow Flies.

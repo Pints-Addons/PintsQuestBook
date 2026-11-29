@@ -547,6 +547,13 @@ local function Skill(id)
       local name, header, _, rank = GetSkillLineInfo(i)
       if name and not header then skills[name] = rank end
     end
+    -- (WoW Forever: no skill list - the professions you have, from the profession API)
+    if not GetNumSkillLines and GetProfessions and GetProfessionInfo then
+      for _, ix in pairs({ GetProfessions() }) do
+        local ok, name, _, rank = pcall(GetProfessionInfo, ix)
+        if ok and name then skills[name] = rank end
+      end
+    end
   end
   return skills[SKILL_NAME[id] or ""] or 0
 end
@@ -606,6 +613,26 @@ local DURING = {
   [813] = 812,      -- Finding the Antidote: only while Need for a Cure is in your log (Rhinag's 45-minute antidote)
 }
 NS.DURING = DURING
+-- the step before is for another class or faction (Burning Blade Medallion follows Vile Familiars, but a warlock's
+-- Vile Familiars is a quest of its own): their own version of it - the one with the same name that's handed in to
+-- this quest's giver - has to be done instead
+local altPrev = {}
+local function AltPrev(id, q)
+  local a = altPrev[id]
+  if a == nil then
+    a = false
+    local p = Q(q[7])
+    if p then
+      for vid in pairs(valid) do
+        local v = Q(vid)
+        if v and vid ~= id and v[1] == p[1] and v[14] == q[13] then a = vid; break end
+      end
+    end
+    altPrev[id] = a
+  end
+  return a or nil
+end
+NS.ResetAltPrev = function() wipe(altPrev) end
 local function Status(id)
   if IsDone(id) then return "done" end
   if inLog[id] then return inLog[id] == "done" and "ready" or "log" end
@@ -620,6 +647,10 @@ local function Status(id)
   -- holiday quests (Lunar Festival elders, Darkmoon Faire, Children's Week...) can't be taken outside their event
   if EVENT_SORT[q[4] or 0] and not db.showEvents and not ACTIVE_SORT[q[4]] then return "event" end
   if q[7] > 0 and valid[q[7]] and not IsDone(q[7]) and not DURING[id] then return "locked" end
+  if q[7] > 0 and not valid[q[7]] and not DURING[id] then
+    local a = AltPrev(id, q)
+    if a and not IsDone(a) then return "locked" end
+  end
   if not MeetsReqs(id) then return "locked" end
   return "available"
 end
@@ -671,7 +702,7 @@ end
 local function BuildIndex()
   D = _G.PintsQuestData
   if not D then return end
-  wipe(children); wipe(valid)
+  wipe(children); wipe(valid); if NS.ResetAltPrev then NS.ResetAltPrev() end
   local fac, cbit = MyFaction(), CLASS_BIT[select(2, UnitClass("player")) or ""] or 0
   for id, q in pairs(D.quests) do
     local okFac = q[5] == 0 or q[5] == fac or db.otherFaction
