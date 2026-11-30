@@ -1,5 +1,13 @@
 Pint's Quest Book - Changelog
 
+v1.9.23
+- Auto accept stays off in battlegrounds and arenas - accept those quests yourself (turning in still works).
+- Holidays: no more "C stack overflow" when the Calendar opens (checking today's holidays turned the calendar's page,
+  which asked for another check), and it no longer flips the calendar back to this month while you're looking at it.
+- Map: hold Shift over a quest giver for each quest's details - level needed, what it asks, its rewards and what it
+  leads to.
+- Map: the same Shift details on the game's own quest areas (the shaded zones and their "..." icons).
+
 v1.9.22
 - Quest page: at level 60, a quest whose level-60 money isn't known (new on WoW Forever) says "no experience at level
   60" instead of an empty "at level 60 this becomes ( )".

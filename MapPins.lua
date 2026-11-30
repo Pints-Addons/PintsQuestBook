@@ -389,9 +389,40 @@ function PintsStorybookPinMixin:PintsAcquire(p)
   self:SetScript("OnEnter", self.OnMouseEnter); self:SetScript("OnLeave", self.OnMouseLeave)
   self:SetScript("OnMouseUp", function(pin, button) pin:OnClick(button) end)
 end
+-- Shift held over a quest giver: each quest's details (who it's for, what it asks, what it gives, what it leads to)
+local function ItemList(s)
+  local out = {}
+  for id, n in (s or ""):gmatch("(%d+):(%d+)") do
+    id, n = tonumber(id), tonumber(n)
+    local GII = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    local name, link = GII(id)
+    if not name and C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+    out[#out + 1] = (link or name or ("item " .. id)) .. (n > 1 and (" x" .. n) or "")
+  end
+  return out
+end
+local function QuestDetail(tt, id, q)
+  if q[3] and q[3] > 0 then tt:AddLine("    Needs level " .. q[3], 0.6, 0.6, 0.6) end
+  local obj = q[15]
+  if obj and obj ~= "" then tt:AddLine("    " .. (NS.Text and NS.Text(obj) or obj), 0.85, 0.85, 0.85, true) end
+  local rew = ItemList(q[11])
+  if #rew > 0 then tt:AddLine("    Reward: " .. table.concat(rew, ", "), 0.4, 1, 0.4, true) end
+  local ch = ItemList(q[10])
+  if #ch > 0 then tt:AddLine("    Choose one: " .. table.concat(ch, ", "), 0.4, 1, 0.4, true) end
+  local nxt = NS.NextOf and NS.NextOf(id)
+  if nxt and #nxt > 0 then
+    local D = NS.Data()
+    local names = {}
+    for _, n in ipairs(nxt) do if D.quests[n] then names[#names + 1] = D.quests[n][1] end end
+    if #names > 0 then tt:AddLine("    Leads to: " .. table.concat(names, ", "), 0.6, 0.8, 1, true) end
+  end
+end
+NS.QuestDetail = QuestDetail
+local hoverPin
 function PintsStorybookPinMixin:OnMouseEnter()
   local p = self.p
   if not p then return end
+  hoverPin = self
   -- a giver who walks a route (or a creature whose drop starts the quest): show the path while hovering, on the world map
   if self:GetParent() ~= Minimap and (p.kind == "qavail" or p.kind == "qturn") and NS.HoverPaths then NS.HoverPaths(p.quests, p.kind) end
   GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -404,6 +435,12 @@ function PintsStorybookPinMixin:OnMouseEnter()
   if p.kind == "area" then
     GameTooltip:AddLine(p.title or "Quest", p.r, p.g, p.b)
     GameTooltip:AddLine(p.obj, 1, 1, 1)
+    local D = NS.Data()
+    local q = p.qid and D and D.quests[p.qid]
+    if q then
+      if IsShiftKeyDown() then QuestDetail(GameTooltip, p.qid, q)
+      else GameTooltip:AddLine("Hold Shift for the quest's details", 0.5, 0.5, 0.5) end
+    end
     GameTooltip:AddLine(C .. "click: open in the Quest Book   (Ctrl-click a quest in the tracker to change its colour)", 0.5, 0.5, 0.5, true)
     GameTooltip:Show(); return
   end
@@ -416,7 +453,9 @@ function PintsStorybookPinMixin:OnMouseEnter()
       local note = (FOREVER and not q.checked and not (q.wh and not q.whMoved)) and "  |cff808080(not seen in game yet)|r" or ""
       if p.kind == "qavail" and NS.IsTrivial(q[2]) then GameTooltip:AddLine(("[%d] %s"):format(q[2] or 0, q[1]) .. note, 0.6, 0.6, 0.6)
       else GameTooltip:AddLine(("[%d] %s"):format(q[2] or 0, q[1]) .. note .. ((NS.DoneBefore and NS.DoneBefore(id)) and "  |cff59b3ff(repeatable - done before)|r" or ""), 1, 1, 1) end
+      if IsShiftKeyDown() then QuestDetail(GameTooltip, id, q) end
     end
+    if not IsShiftKeyDown() then GameTooltip:AddLine("Hold Shift for each quest's details", 0.5, 0.5, 0.5) end
     if p.unv then GameTooltip:AddLine("From Classic's quest list - WoW Forever may have moved or changed this.", 0.6, 0.6, 0.6, true) end
     GameTooltip:AddLine(C .. "click: open in the Quest Book   " .. C .. "Shift-click: arrow", 0.5, 0.5, 0.5)
     if p.kind == "qavail" then GameTooltip:AddLine(C .. "right-click: not offered here - take it off the map", 0.5, 0.5, 0.5) end
@@ -440,7 +479,7 @@ function PintsStorybookPinMixin:OnMouseEnter()
   end
   GameTooltip:Show()
 end
-function PintsStorybookPinMixin:OnMouseLeave() GameTooltip:Hide(); if NS.HoverPaths then NS.HoverPaths(nil) end end
+function PintsStorybookPinMixin:OnMouseLeave() hoverPin = nil; GameTooltip:Hide(); if NS.HoverPaths then NS.HoverPaths(nil) end end
 -- (no longer used: moving the map from add-on code "tainted" it, and the game then blocked its own quest icons in a
 -- fight. World map icons now only take clicks while Ctrl is held - see ClickWithCtrl - so plain clicks reach the map.)
 local function PassToMap(pin, button)
@@ -535,6 +574,8 @@ do
   local cf = CreateFrame("Frame")
   cf:RegisterEvent("MODIFIER_STATE_CHANGED")
   cf:SetScript("OnEvent", function(_, _, key)
+    -- (Shift pressed or let go over an icon: its tooltip again, with or without the quest details)
+    if (key == "LSHIFT" or key == "RSHIFT") and hoverPin and hoverPin:IsMouseOver() then hoverPin:OnMouseEnter() return end
     if key ~= "LCTRL" and key ~= "RCTRL" then return end
     if not (WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame.EnumeratePinsByTemplate) then return end
     for pin in WorldMapFrame:EnumeratePinsByTemplate("PintsStorybookPinTemplate") do ClickState(pin) end
@@ -880,3 +921,60 @@ end)
 local miniEv = CreateFrame("Frame")
 for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA" }) do miniEv:RegisterEvent(e) end
 miniEv:SetScript("OnEvent", function() C_Timer.After(0.7, function() nearAt = nil end) end)
+
+---------------------------------------------------------------- the game's own quest areas on the world map
+-- Hovering a quest's shaded area (or its "..." icon) shows the game's "[56] Title / - 0/30 ..." tooltip: hold Shift there
+-- for the same details as the quest givers.
+do
+  local function Secret(v) return type(issecretvalue) == "function" and issecretvalue(v) end
+  local function OnMap(owner)
+    local p, n = owner, 0
+    while p and n < 6 do
+      if p == WorldMapFrame then return true end
+      p = p.GetParent and p:GetParent(); n = n + 1
+    end
+  end
+  local function FindQuest(title)
+    if C_QuestLog and C_QuestLog.GetNumQuestLogEntries then
+      for i = 1, C_QuestLog.GetNumQuestLogEntries() do
+        local info = C_QuestLog.GetInfo(i)
+        if info and not info.isHeader and info.title == title then return info.questID end
+      end
+    end
+    local D = NS.Data()
+    for id, q in pairs(D and D.quests or {}) do if q[1] == title then return id end end
+  end
+  local busy
+  local function Add(tt)
+    if busy or not tt.GetOwner then return end
+    local owner = tt:GetOwner()
+    if not owner or not OnMap(owner) then tt.pqbArea = nil; return end
+    local fs = _G[tt:GetName() .. "TextLeft1"]
+    local t = fs and fs:GetText()
+    if type(t) ~= "string" or Secret(t) then return end
+    local title = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):match("^%[%d+%+?%]%s*(.+)$")
+    if not title then return end
+    tt.pqbArea = true
+    if tt.pqbDone == t .. tostring(IsShiftKeyDown()) then return end
+    local id = FindQuest(title)
+    local D = NS.Data()
+    local q = id and D and D.quests[id]
+    if not q then return end
+    busy = true
+    if IsShiftKeyDown() then NS.QuestDetail(tt, id, q) else tt:AddLine("Hold Shift for the quest's details", 0.5, 0.5, 0.5) end
+    tt.pqbDone = t .. tostring(IsShiftKeyDown())
+    tt:Show()
+    busy = false
+  end
+  GameTooltip:HookScript("OnShow", Add)
+  GameTooltip:HookScript("OnTooltipCleared", function(tt) tt.pqbDone = nil end)
+  -- (Shift pressed or let go while it's showing: redraw it with or without the details)
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("MODIFIER_STATE_CHANGED")
+  f:SetScript("OnEvent", function(_, _, key)
+    if (key ~= "LSHIFT" and key ~= "RSHIFT") or not (GameTooltip:IsShown() and GameTooltip.pqbArea) then return end
+    local owner = GameTooltip:GetOwner()
+    local enter = owner and owner.GetScript and owner:GetScript("OnEnter")
+    if enter then pcall(enter, owner) else Add(GameTooltip) end
+  end)
+end

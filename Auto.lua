@@ -19,8 +19,11 @@ local function LevelOf(id)
   local q = D and id and D.quests[id]
   return q and q[2]
 end
+-- in a battleground (or arena) nothing is accepted for you - accept those quests yourself
+local function InPvP() local _, t = IsInInstance(); return t == "pvp" or t == "arena" end
 local function Blocked(id, isTrivial, isRepeatable)
   local d = db()
+  if InPvP() then return true end
   if isTrivial == nil and id then isTrivial = NS.IsTrivial(LevelOf(id)) end
   if isTrivial and not d.autoLow then return true end
   if isRepeatable and not d.autoRepeatable then return true end
@@ -64,7 +67,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     end
   elseif event == "QUEST_ACCEPT_CONFIRM" then
     -- a party member started a shared escort; leave that to the player when escorts are skipped
-    if d.autoAccept and not d.skipEscort and ConfirmAcceptQuest then ConfirmAcceptQuest() end
+    if d.autoAccept and not d.skipEscort and not InPvP() and ConfirmAcceptQuest then ConfirmAcceptQuest() end
   elseif event == "QUEST_PROGRESS" then
     if not d.autoTurnIn then return end
     if IsQuestCompletable() and (not GetQuestMoneyToGet or GetQuestMoneyToGet() == 0) then CompleteQuest() end
@@ -125,7 +128,7 @@ local OPTS = {
   { "tracker", "Quest tracker", "Show your quests and objectives on screen, with chains you can expand." },
   { "hideBlizzTracker", "Hide Blizzard's tracker", "Use only the Pints tracker." },
   { "trackerLocked", "Lock tracker position" },
-  { "autoAccept", "Auto accept quests", "Hold SHIFT while talking to an NPC to skip it." },
+  { "autoAccept", "Auto accept quests", "Hold SHIFT while talking to an NPC to skip it. Never in a battleground." },
   { "autoTurnIn", "Auto turn in quests", "Never picks between reward items - you choose, with a hint for the best upgrade." },
   { "autoLow", "Auto accept low-level (grey) quests" },
   { "autoRepeatable", "Auto accept / turn in repeatable quests", "Off by default: repeatable turn-ins can use up reputation items." },

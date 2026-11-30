@@ -191,6 +191,8 @@ local function Text(s)
   s = s:gsub("%$[Gg]%s*([^:;]-)%s*:%s*([^;]-)%s*;", function(m, f) return female and f or m end)
   return s
 end
+NS.Text = Text
+NS.NextOf = function(id) return children[id] end
 
 ---------------------------------------------------------------- where to hand in, when nobody's recorded it yet
 -- reads the quest's own words ("...must reside on the Elder Rise in Thunder Bluff") for a zone or city name
@@ -518,13 +520,22 @@ local EVENT_Q = { [7905] = -364, [7926] = -364 }
 local ACTIVE_SORT = {}
 local HOLIDAY = { ["Lunar Festival"] = -366, ["Darkmoon Faire"] = -364, ["Midsummer Fire Festival"] = -369, ["Children's Week"] = -284,
   ["Hallow's End"] = -22, ["Feast of Winter Veil"] = -22, ["Harvest Festival"] = -22, ["Noblegarden"] = -22, ["Love is in the Air"] = -22 }
+local holidayBusy
 local function CheckHolidays()
+  -- (turning the calendar's page fires the update this listens to: never run inside itself, and leave the page alone
+  -- while the Calendar window is open - you may be looking at another month)
+  if holidayBusy then return end
+  if CalendarFrame and CalendarFrame:IsShown() then return end
+  holidayBusy = true
+  C_Timer.After(0, function() holidayBusy = nil end)
   wipe(ACTIVE_SORT)
   local found = false
   if C_Calendar and C_Calendar.GetNumDayEvents and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime then
     local ok = pcall(function()
       local now = C_DateAndTime.GetCurrentCalendarTime()
-      if C_Calendar.SetAbsMonth then C_Calendar.SetAbsMonth(now.month, now.year) end
+      -- (only when the calendar is on another month: turning the page fires another update)
+      local mi = C_Calendar.GetMonthInfo and C_Calendar.GetMonthInfo(0)
+      if C_Calendar.SetAbsMonth and not (mi and mi.month == now.month and mi.year == now.year) then C_Calendar.SetAbsMonth(now.month, now.year) end
       for i = 1, (C_Calendar.GetNumDayEvents(0, now.monthDay) or 0) do
         local e = C_Calendar.GetDayEvent(0, now.monthDay, i)
         if e and e.title then
