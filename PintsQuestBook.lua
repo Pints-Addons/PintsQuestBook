@@ -444,6 +444,7 @@ local function Waypoint(mapID, x, y, title)
 end
 
 NS.Locate = function(...) return Locate(...) end
+QB.Locate = NS.Locate        -- (Pint's BiS Journey: where a quest giver stands)
 -- did a look-up just get put off (too much work in one frame)? then whatever was built from it is incomplete
 NS.LocateMissed = function() return locBudget.missed and true or false end
 NS.LocateMissedClear = function() locBudget.missed = nil end
@@ -1793,7 +1794,9 @@ function ShowDetail(id)
   local full = FullXP(q)
   if full > 0 then
     if plevel >= 60 then
-      text(("Experience: %d  |cff8a7050(at level 60 this becomes %s)|r"):format(full, Money(q[8] or 0)), F_BODY, INK)
+      -- (quests new on WoW Forever have no known level-60 money, so don't print an empty amount)
+      local m60 = (q[8] or 0) > 0 and Money(q[8]) or ""
+      text(("Experience: %d  |cff8a7050(%s)|r"):format(full, m60 ~= "" and ("at level 60 this becomes " .. m60) or "no experience at level 60"), F_BODY, INK)
     else
       local txt, xp, mult = XPText(q, plevel)
       text(("Experience: %s%s|r at level %d"):format(mult < 1 and Hex({ 0.6, 0.1, 0.1 }) or "", txt, plevel), F_BODY, INK)

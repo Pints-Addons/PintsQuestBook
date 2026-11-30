@@ -1,5 +1,11 @@
 Pint's Quest Book - Changelog
 
+v1.9.22
+- Quest page: at level 60, a quest whose level-60 money isn't known (new on WoW Forever) says "no experience at level
+  60" instead of an empty "at level 60 this becomes ( )".
+- For Pint's BiS Journey: shares where a quest giver stands, so its quest steps show the zone and coordinates.
+- Tracker, PvP tab: minimized, the battleground timers (queue, nodes, flags) stay in view - only the weekly list folds away.
+
 v1.9.21
 - Map and minimap: repeatable quests (Bounty Hunter Kolark's A Fair Trade, Thorium Shells, in Orgrimmar) show a blue
   "?" - as the game shows over the NPC - instead of a yellow "!".

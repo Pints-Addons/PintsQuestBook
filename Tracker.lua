@@ -758,8 +758,9 @@ function NS.RefreshTracker()
     PlaceItems({})
     T.wscroll:Hide()
     T.title:SetText("Battlegrounds")
-    if d.trackerMin then PBG.Unembed(); T:SetHeight(24); return end
-    local h = PBG.Embed(T, function() if T:IsShown() then NS.RefreshTracker() end end) or 0
+    -- (minimized: the weekly list folds away, but running timers - queue, nodes, flags - stay in view)
+    local h = PBG.Embed(T, function() if T:IsShown() then NS.RefreshTracker() end end, d.trackerMin) or 0
+    if d.trackerMin then T:SetHeight(24 + ((h > 4) and (h + 6) or 0)); return end
     T:SetHeight(24 + math.max(20, h) + 8)
     return
   end
