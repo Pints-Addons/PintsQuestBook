@@ -1,5 +1,9 @@
 Pint's Quest Book - Changelog
 
+v1.9.26
+- Badlands, WoW Forever: Warlord's Command (the start of the Horde Onyxia attunement) shows after Warlord Goretooth's new
+  Blood and Thunder, which comes first.
+
 v1.9.25
 - Auto accept / turn-in: an NPC no longer goes unresponsive after a turn-in (you had to talk to someone else first). It now
   waits for the game's quest window to finish opening, and ends the conversation properly when no window is left up.
