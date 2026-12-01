@@ -35,3 +35,12 @@ for id, prev in pairs({ [95769] = 95026, [96656] = 381, [87346] = 86798, [86814]
 -- (Elaena Moonwhisper, Mount Hyjal: Siphoned Ephemeral Essence > Drawing Down the Malevolent > As the Crow Flies -
 -- "Thank you for your help")
 -- (Blackthorne Blackout, Rhylin Stonethorn: after Summit Sentries - Wowhead comments)
+
+-- Tarren Mill: Scout Support (and Valuable Vantages after it) opens once the second Battle of Hillsbrad (the peasants)
+-- is done (Wowhead comments, Nov 2026)
+C[98094] = C[98094] or 528
+C[98095] = C[98095] or 98094
+-- Dalaran: Shrewd Negotiations comes after Heart of Disruption, after Blood in the Streets, after Key to the City
+C[97287] = C[97287] or 96984
+C[96984] = C[96984] or 92434
+C[92434] = C[92434] or 93680

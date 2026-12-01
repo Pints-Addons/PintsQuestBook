@@ -295,6 +295,11 @@ function NS.ApplyRecorded()
 				for k, v in pairs(h) do r[k] = v end
 				if not r.z and r.zn then r.z = ZoneIdFor(r.zn) end
 				pcall(ApplyOne, id, r)
+			elseif h.p and not rec.quests[id] then
+				-- (a guide entry Wowhead's data replaces: its chain link still counts - Wowhead's list doesn't say which
+				-- quest comes first, and without it a chain's later step showed on the map before the first was done)
+				local q = D().quests[id]
+				if q and (q[7] or 0) == 0 then q[7] = h.p end
 			end
 		end
 	end

@@ -1,5 +1,10 @@
 Pint's Quest Book - Changelog
 
+v1.9.24
+- Map: later steps of WoW Forever's new quest chains (Dalaran's Shrewd Negotiations) no longer show as available before
+  the earlier steps are done.
+- Tarren Mill: Scout Support (and Valuable Vantages) only show once the second Battle of Hillsbrad is done.
+
 v1.9.23
 - Auto accept stays off in battlegrounds and arenas - accept those quests yourself (turning in still works).
 - Holidays: no more "C stack overflow" when the Calendar opens (checking today's holidays turned the calendar's page,
