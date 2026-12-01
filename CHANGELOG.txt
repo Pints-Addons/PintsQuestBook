@@ -1,5 +1,11 @@
 Pint's Quest Book - Changelog
 
+v1.9.25
+- Auto accept / turn-in: an NPC no longer goes unresponsive after a turn-in (you had to talk to someone else first). It now
+  waits for the game's quest window to finish opening, and ends the conversation properly when no window is left up.
+- Zephras Isle: 33 more steps of its quest chains are known (Elemental Unrest, the Missing Scholar, the Cult's plans, The
+  Fate of Zephras and others), so later steps no longer show as available before the earlier ones are done.
+
 v1.9.24
 - Map: later steps of WoW Forever's new quest chains (Dalaran's Shrewd Negotiations) no longer show as available before
   the earlier steps are done.

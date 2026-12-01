@@ -53,7 +53,7 @@ local ev = CreateFrame("Frame")
 for _, e in ipairs({ "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_ACCEPT_CONFIRM" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
-ev:SetScript("OnEvent", function(_, event, arg1)
+local function Handle(event, arg1)
   local d = db()
   if not d or IsShiftKeyDown() then return end
   if event == "QUEST_DETAIL" then
@@ -110,7 +110,24 @@ ev:SetScript("OnEvent", function(_, event, arg1)
       end
     end
   end
+end
+-- (one frame later: the game's quest and gossip windows finish opening first. Acting in the same instant could leave the
+-- talk with the NPC half-open - clicking them again then did nothing until you'd talked to someone else)
+ev:SetScript("OnEvent", function(_, event, arg1)
+  if event == "QUEST_FINISHED" or event == "GOSSIP_CLOSED" then
+    -- the conversation ended with no window left up: end it with the game too, so the NPC answers the next click
+    C_Timer.After(0.3, function()
+      local qf = QuestFrame and QuestFrame:IsShown()
+      local gf = GossipFrame and GossipFrame:IsShown()
+      if qf or gf then return end
+      if CloseQuest then pcall(CloseQuest) end
+      if C_GossipInfo and C_GossipInfo.CloseGossip then pcall(C_GossipInfo.CloseGossip) elseif CloseGossip then pcall(CloseGossip) end
+    end)
+    return
+  end
+  C_Timer.After(0, function() Handle(event, arg1) end)
 end)
+pcall(ev.RegisterEvent, ev, "QUEST_FINISHED"); pcall(ev.RegisterEvent, ev, "GOSSIP_CLOSED")
 
 ---------------------------------------------------------------- options panel
 -- open a popup beside its button: above it when the button sits in the lower half of the screen, below otherwise
