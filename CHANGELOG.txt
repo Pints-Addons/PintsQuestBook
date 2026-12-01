@@ -5,6 +5,7 @@ v1.9.25
   waits for the game's quest window to finish opening, and ends the conversation properly when no window is left up.
 - Zephras Isle: 33 more steps of its quest chains are known (Elemental Unrest, the Missing Scholar, the Cult's plans, The
   Fate of Zephras and others), so later steps no longer show as available before the earlier ones are done.
+- Pint's Alts' My Journey shows Quest Book's quest tooltip (what it asks, level, rewards) when you hover a quest step.
 
 v1.9.24
 - Map: later steps of WoW Forever's new quest chains (Dalaran's Shrewd Negotiations) no longer show as available before

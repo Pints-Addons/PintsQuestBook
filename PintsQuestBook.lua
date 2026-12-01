@@ -2872,6 +2872,8 @@ end
 
 -- shared with Tracker.lua / Auto.lua
 NS.Data = function() return D end
+-- for other add-ons (Pint's Alts' My Journey): a quest's full tooltip - level, what it asks, rewards. false if unknown
+QB.QuestTooltip = function(tt, id) local ok, r = pcall(NS.QuestTooltip, tt, id); return ok and r end
 NS.Children, NS.Valid = children, valid
 NS.Status, NS.IsTrivial, NS.IsDone, NS.ZoneName, NS.ZoneOf = Status, IsTrivial, IsDone, ZoneName, ZoneOf
 NS.RefreshStatus = RefreshStatus
