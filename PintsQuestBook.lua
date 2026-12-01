@@ -2830,6 +2830,7 @@ end
 SLASH_PINTSQUESTBOOK1 = "/qb"
 SLASH_PINTSQUESTBOOK2 = "/questbook"
 SlashCmdList.PINTSQUESTBOOK = function(msg)
+  local rawMsg = msg or ""
   msg = (msg or ""):lower()
   if msg == "tracker" then db.tracker = not db.tracker; if NS.RefreshTracker then NS.RefreshTracker() end
     print("|cffd4a24cQuest Book|r: tracker " .. (db.tracker and "on" or "off")); return end
@@ -2842,6 +2843,8 @@ SlashCmdList.PINTSQUESTBOOK = function(msg)
   end
   if msg == "classic" then if NS.ToggleUnconfirmed then NS.ToggleUnconfirmed() else print("|cffd4a24cQuest Book|r: nothing is hidden outside WoW Forever.") end; return end
   if msg == "areas" then if NS.AreaDebug then NS.AreaDebug() end; return end
+  if msg == "rares" or msg:match("^rares ") then if NS.RareCheckCommand then NS.RareCheckCommand((rawMsg:match("^%s*[Rr][Aa][Rr][Ee][Ss]%s+(.+)$"))) end; return end
+  if msg == "unstick" then print("|cffd4a24cQuest Book|r: " .. ((NS.EndTalk and NS.EndTalk(true)) and "ended the talk with the NPC - click them again." or "no talk with an NPC was open.")); return end
   if msg:match("^rec") then if NS.RecorderCmd then NS.RecorderCmd(msg:match("^rec%a*%s*(.*)$")) end; return end
   if msg == "options" then if NS.ToggleOptions then NS.ToggleOptions() end; return end
   if msg:match("^born") then QB.SetBorn(msg:match("^born%s+(.+)$")); return end

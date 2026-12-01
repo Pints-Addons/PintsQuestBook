@@ -129,6 +129,63 @@ ev:SetScript("OnEvent", function(_, event, arg1)
 end)
 pcall(ev.RegisterEvent, ev, "QUEST_FINISHED"); pcall(ev.RegisterEvent, ev, "GOSSIP_CLOSED")
 
+-- WoW Forever: a talk with an NPC can stay open with the game after its window has gone (a battlemaster whose queue was
+-- refused - "you're not the group leader" - or a quest giver after a turn-in). The NPC then ignores you until you've
+-- talked to someone else. While the game says you're still talking to a gossip NPC or a battlemaster but none of its
+-- windows are up, the talk is ended for you after a moment. (/qb unstick does it at once.)
+do
+  local PIM = C_PlayerInteractionManager
+  local T = Enum and Enum.PlayerInteractionType
+  local function Up(names)
+    for _, n in ipairs(names) do local f = _G[n]; if f and f.IsShown and f:IsShown() then return true end end
+    -- (to be safe: any of the game's panel windows open counts too - so a battlemaster window under a name not listed
+    -- here is never closed on you)
+    if names.anyPanel then
+      for n in pairs(UIPanelWindows or {}) do local f = _G[n]; if f and f.IsShown and f:IsShown() then return true end end
+      for _, n in ipairs(UISpecialFrames or {}) do local f = _G[n]; if f and f.IsShown and f:IsShown() then return true end end
+    end
+  end
+  local WATCH = {}
+  if T then
+    if T.Gossip then WATCH[T.Gossip] = { "GossipFrame", "QuestFrame" } end
+    if T.QuestGiver then WATCH[T.QuestGiver] = { "QuestFrame", "GossipFrame" } end
+    if T.BattleMaster then WATCH[T.BattleMaster] = { "PVPUIFrame", "PVEFrame", "BattlefieldFrame", "HonorFrame", "GossipFrame", anyPanel = true } end
+  end
+  local function EndTalk(force)
+    if not (PIM and PIM.IsInteractingWithNpcOfType and PIM.ClearInteraction) then return false end
+    local ended = false
+    for t, frames in pairs(WATCH) do
+      local ok, on = pcall(PIM.IsInteractingWithNpcOfType, t)
+      if ok and on and (force or not Up(frames)) then
+        pcall(PIM.ClearInteraction, t); ended = true
+      end
+    end
+    if ended then
+      if C_GossipInfo and C_GossipInfo.CloseGossip then pcall(C_GossipInfo.CloseGossip) end
+      if CloseQuest then pcall(CloseQuest) end
+    end
+    return ended
+  end
+  NS.EndTalk = EndTalk
+  if PIM and next(WATCH) then
+    local stale, acc = 0, 0
+    local w = CreateFrame("Frame")
+    w:SetScript("OnUpdate", function(_, el)
+      acc = acc + el
+      if acc < 0.25 then return end
+      acc = 0
+      local open = false
+      for t, frames in pairs(WATCH) do
+        local ok, on = pcall(PIM.IsInteractingWithNpcOfType, t)
+        if ok and on and not Up(frames) then open = true end
+      end
+      -- (a second of nothing showing: not just the moment between one window and the next)
+      if open then stale = stale + 1 else stale = 0 end
+      if stale >= 4 then stale = 0; EndTalk(false) end
+    end)
+  end
+end
+
 ---------------------------------------------------------------- options panel
 -- open a popup beside its button: above it when the button sits in the lower half of the screen, below otherwise
 function NS.PlacePopup(panel, anchor)

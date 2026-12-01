@@ -1,5 +1,17 @@
 Pint's Quest Book - Changelog
 
+v1.9.27
+- WoW Forever: an NPC that stops answering after its window closed (a battlemaster that refused your queue because
+  you're not the group leader, a quest giver after a turn-in) is let go after a second, so clicking them again works.
+  /qb unstick does it straight away.
+- WoW Forever: 127 more quest-chain steps, from each quest's Wowhead page - its place in its quest series, and
+  prerequisites players found (Taking to New Heights after a Moonglade trip, Forlorn Gardens after A Brief History
+  Lesson, The Problem With Prideclaws after its breadcrumb...). Later steps no longer show as available too early.
+- Dungeon rare check: entering a dungeon, a small window lists the rare spawns that can be in it. Each press of its
+  button tries the next one by exact name (/targetexact - the game only lets that run from a click) and marks it here or
+  not here; rares seen on a nameplate, under your mouse or as your target are marked by themselves, with a line in
+  chat. /qb rares shows or hides it, /qb rares off stops it opening, /qb rares add Name adds one the list is missing.
+
 v1.9.26
 - Badlands, WoW Forever: Warlord's Command (the start of the Horde Onyxia attunement) shows after Warlord Goretooth's new
   Blood and Thunder, which comes first.
