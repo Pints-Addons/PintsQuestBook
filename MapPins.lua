@@ -575,7 +575,7 @@ do
   cf:RegisterEvent("MODIFIER_STATE_CHANGED")
   cf:SetScript("OnEvent", function(_, _, key)
     -- (Shift pressed or let go over an icon: its tooltip again, with or without the quest details)
-    if (key == "LSHIFT" or key == "RSHIFT") and hoverPin and hoverPin:IsMouseOver() then hoverPin:OnMouseEnter() return end
+    if (key == "LSHIFT" or key == "RSHIFT") and hoverPin and hoverPin.OnMouseEnter and hoverPin:IsMouseOver() then hoverPin:OnMouseEnter() return end
     if key ~= "LCTRL" and key ~= "RCTRL" then return end
     if not (WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame.EnumeratePinsByTemplate) then return end
     for pin in WorldMapFrame:EnumeratePinsByTemplate("PintsStorybookPinTemplate") do ClickState(pin) end

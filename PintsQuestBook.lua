@@ -446,6 +446,80 @@ local function Waypoint(mapID, x, y, title)
 end
 
 NS.Locate = function(...) return Locate(...) end
+-- where a quest's item comes from: who crafts it, where it drops (this quest's own drop areas), disenchanting, vendors,
+-- and what it goes for on the auction house - whatever's known. nil when nothing is.
+function NS.ItemSource(questID, name)
+  if not name or name == "" then return nil end
+  local GII = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+  local _, link = GII(name)
+  local itemID = link and tonumber(link:match("item:(%d+)"))
+  local parts = {}
+  local P = _G.PintsProfessions
+  -- (an item the game hasn't loaded yet: found by name among everything a profession makes - those names are asked
+  -- for once, and the page fills in when they arrive)
+  if not itemID and P and P.MadeBy then
+    NS.madeNames = NS.madeNames or {}
+    itemID = NS.madeNames[name]
+    if not itemID and not NS.madeAsked then
+      NS.madeAsked = true
+      for id in pairs(P.MadeBy) do
+        local n = GII(id)
+        if n then NS.madeNames[n] = id
+        elseif C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+      end
+      itemID = NS.madeNames[name]
+      local f = CreateFrame("Frame")
+      f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+      local pend
+      f:SetScript("OnEvent", function(_, _, id, ok)
+        if ok and P.MadeBy[id] then
+          local n = GII(id); if n then NS.madeNames[n] = id end
+          if not pend then pend = true; C_Timer.After(1, function() pend = nil; if QB.Refresh then pcall(QB.Refresh) end end) end
+        end
+      end)
+    end
+  end
+  -- crafted
+  local sps = itemID and P and P.MadeBy and P.MadeBy[itemID]
+  local r = sps and P.PROF and P.PROF[sps[1]]
+  if r then
+    local prof = (P.NAMES and P.NAMES[r[1]]) or "a profession"
+    local need = r[4]
+    if P.T then local ok, t = pcall(P.T, sps[1]); if ok and type(t) == "table" and t[4] then need = t[4] end end
+    parts[#parts + 1] = "crafted: " .. prof:gsub(" %(smelting%)", "") .. ((need and need > 0) and (" " .. need) or "")
+  end
+  -- disenchanting
+  if name:find(" Essence$") or name:find(" Dust$") or name:find(" Shard$") or name == "Nexus Crystal" then parts[#parts + 1] = "from disenchanting" end
+  -- dropped / found: the areas this quest's own objective is collected in
+  local A = _G.PintsQuestAreas and PintsQuestAreas[questID]
+  if A then
+    for _, a in ipairs(A) do
+      if a[1] == name then
+        local zones, seen = {}, {}
+        for k = 2, #a, 3 do
+          local zn = Locate(a[k], a[k + 1], a[k + 2])
+          if zn and not seen[zn] then seen[zn] = true; zones[#zones + 1] = zn end
+          if #zones >= 3 then break end
+        end
+        if #zones > 0 then parts[#parts + 1] = "found in " .. table.concat(zones, ", ") end
+      end
+    end
+  end
+  -- bought
+  local v = itemID and P and P.VendorBuy and P.VendorBuy(itemID)
+  if v and v > 0 then parts[#parts + 1] = "sold by vendors" end
+  -- auction house
+  local ah = itemID and P and P.Lowest and P.Lowest(itemID)
+  if not (ah and ah > 0) and itemID then
+    local A2 = _G.Auctionator and Auctionator.API and Auctionator.API.v1
+    if A2 and A2.GetAuctionPriceByItemID then local ok, x = pcall(A2.GetAuctionPriceByItemID, "PintsQuestBook", itemID); if ok then ah = x end end
+  end
+  if ah and type(ah) == "number" and ah > 0 then
+    parts[#parts + 1] = ("auction house about %s"):format(GetCoinTextureString and GetCoinTextureString(math.floor(ah + 0.5)) or (math.floor(ah / 10000) .. "g"))
+  end
+  if #parts == 0 then return nil end
+  return table.concat(parts, "  -  ")
+end
 QB.Locate = NS.Locate        -- (Pint's BiS Journey: where a quest giver stands)
 -- did a look-up just get put off (too much work in one frame)? then whatever was built from it is incomplete
 NS.LocateMissed = function() return locBudget.missed and true or false end
@@ -601,20 +675,26 @@ local function Cond(c, depth)
   elseif t == -3 then r = not Cond(v1, depth + 1)
   elseif t == 8 then r = IsDone(v1)
   elseif t == 9 then r = inLog[v1] and true or false
+  -- (19: another quest can be taken right now - not done, not in your log, the step before it done, your level high
+  -- enough. Zamek's Distraction is only offered while you're on Keeping Pace or Rizzle's Schematics is open to you.)
+  elseif t == 19 then
+    local q = Q(v1)
+    r = q and not IsDone(v1) and not inLog[v1] and ((q[7] or 0) == 0 or IsDone(q[7])) and (UnitLevel("player") or 1) >= (q[3] or 0)
+      and NS.MeetsReqs and NS.MeetsReqs(v1, depth + 1) or false
   elseif t == 7 then r = Skill(v1) >= v2
   elseif t == 5 then local _, st = Rep(v1); r = bit and bit.band(v2, bit.lshift(1, (st or 4) - 1)) ~= 0 or true
   elseif t == 2 then local n = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(v1, true)) or (GetItemCount and GetItemCount(v1, true)) or 0; r = n >= v2 end
   if flags and flags % 2 == 1 then r = not r end
   return r
 end
-local function MeetsReqs(id)
+local function MeetsReqs(id, depth)
   local R = _G.PintsQuestReqs
   local q = R and R.q[id]
-  if not q then return true end
+  if not q or (depth or 0) > 8 then return true end
   if q[1] > 0 and Skill(q[1]) < q[2] then return false end
   if q[3] > 0 and (Rep(q[3])) < q[4] then return false end
   if q[5] > 0 and (Rep(q[5])) >= q[6] then return false end
-  if q[7] > 0 and not Cond(q[7], 0) then return false end
+  if q[7] > 0 and not Cond(q[7], depth or 0) then return false end
   return true
 end
 NS.MeetsReqs = MeetsReqs
@@ -1746,8 +1826,16 @@ function ShowDetail(id)
       heading("Progress", 8)
       if nb == 0 then text("|cff1a6a1aReady to turn in.|r", F_BODY, INK) end
       for j = 1, nb do
-        local t, _, finished = GetQuestLogLeaderBoard(j, li)
-        if t then text((finished and "|cff1a6a1a" or "|cff3a2a10") .. "- " .. t .. "|r", F_BODY, INK_SOFT, 0, 8) end
+        local t, kind, finished = GetQuestLogLeaderBoard(j, li)
+        if t then
+          text((finished and "|cff1a6a1a" or "|cff3a2a10") .. "- " .. t .. "|r", F_BODY, INK_SOFT, 0, 8)
+          -- an item to bring: where it comes from
+          if not finished and (kind == "item" or kind == nil) and NS.ItemSource then
+            local nm = t:gsub("^%d+/%d+%s+", ""):gsub(":%s*%d+/%d+%s*$", ""):gsub("%s+%(.-%)$", "")
+            local ok, src = pcall(NS.ItemSource, id, nm)
+            if ok and src then text("|cff7a6040" .. src .. "|r", F_SMALL, INK_SOFT, -2, 22) end
+          end
+        end
       end
     end
     if not q and objText and objText ~= "" then heading("Objectives", 8); text(objText, F_BODY, INK_SOFT) end

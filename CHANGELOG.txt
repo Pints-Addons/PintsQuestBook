@@ -1,5 +1,16 @@
 Pint's Quest Book - Changelog
 
+v1.9.28
+- Quests only offered while another one can be taken (Zamek's Distraction, in the Shimmering Flats: only while you're
+  on Keeping Pace) no longer show as available before then.
+- Martek the Exiled (Fizzle Brassbolts, Shimmering Flats) shows only once Salt Flat Venom and Hardened Shells are
+  handed in.
+- Progress: under each item a quest in your log still needs, where it comes from - who crafts it (and the skill), where it
+  drops or is found for this quest, disenchanting for dusts, essences and shards, vendors, and its auction house price.
+- WoW Forever: quest progress for your group ("Pint's Quest Book: 3/8 ...") found during a fight is said once the fight
+  ends - the game blocks add-ons from group chat in a fight, and reported each one as an error. And a map error when
+  pressing Shift over some icons is gone.
+
 v1.9.27
 - WoW Forever: an NPC that stops answering after its window closed (a battlemaster that refused your queue because
   you're not the group leader, a quest giver after a turn-in) is let go after a second, so clicking them again works.

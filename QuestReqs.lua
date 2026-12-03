@@ -694,5 +694,11 @@ PintsQuestReqs = { q = {
 [10236]={-1,10233,10234,10235,0,0},
 [20225]={9,1190,0,0,0,0},
 [20226]={19,1194,0,0,0,0},
-[20227]={-2,20226,20225,0,0,0}
+[20227]={-2,20226,20225,0,0,0},
+-- (added by hand, from Wowhead: Martek the Exiled is only offered once Salt Flat Venom and Hardened Shells are handed in)
+[90001]={8,1104,0,0,0,0},
+[90002]={8,1105,0,0,0,0},
+[90003]={-1,90001,90002,0,0,0}
 } }
+-- (requirements added by hand, beyond the CMaNGOS data)
+PintsQuestReqs.q[1106] = PintsQuestReqs.q[1106] or {0,0,0,0,0,0,90003}

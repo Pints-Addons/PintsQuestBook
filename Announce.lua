@@ -72,6 +72,28 @@ local function QuestieAnnounces()
   return loaded and true or false
 end
 
+-- WoW Forever won't let add-ons talk in group chat during a fight (it's blocked, and reported as an error): progress
+-- found in a fight is said once the fight is over (the last few, in order)
+local held = {}
+function NS.SayProgress(msg, chan)
+  if not chan then return end
+  if InCombatLockdown() or UnitAffectingCombat("player") then
+    held[#held + 1] = { msg, chan }
+    while #held > 5 do table.remove(held, 1) end
+    return
+  end
+  pcall(SendChatMessage, msg, chan)
+end
+do
+  local rf = CreateFrame("Frame"); rf:RegisterEvent("PLAYER_REGEN_ENABLED")
+  rf:SetScript("OnEvent", function()
+    C_Timer.After(1, function()
+      if InCombatLockdown() then return end
+      local list = held; held = {}
+      for i, h in ipairs(list) do C_Timer.After((i - 1) * 0.3, function() pcall(SendChatMessage, h[1], h[2]) end) end
+    end)
+  end)
+end
 local snap, ready = {}, false
 local function Scan(quiet)
   local d = db()
@@ -90,7 +112,7 @@ local function Scan(quiet)
             local msg
             if o[2] and o[3] then msg = ("Pint's Quest Book: %d/%d %s for %s!"):format(o[2], o[3], what, Link(id, index))
             else msg = ("Pint's Quest Book: %s for %s - done!"):format(what ~= "" and what or "Objective", Link(id, index)) end
-            pcall(SendChatMessage, msg, Channel())
+            NS.SayProgress(msg, Channel())
           end
         end
       end
