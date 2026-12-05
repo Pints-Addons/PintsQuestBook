@@ -1,5 +1,21 @@
 Pint's Quest Book - Changelog
 
+v1.9.29
+- WoW Forever map: no more flight master icon for William Kielar (Spectral Gryphon Master) in Eastern Plaguelands -
+  Wowhead lists him, but there's no flight path there in game.
+- Kin'weelay's Drowned City quests at Grom'gol (Locating the Lost City, The Drowned City, A Tale Spun Around the
+  Fire) no longer show as available before their earlier steps: The Vile Reef, then The Gurubashi Legends of Old (now
+  in the book), then each in turn. Commander Aggro'gosh's The Only Good Brinescale... waits for his Enemies in the Water.
+- Stranglethorn Fishing Extravaganza quests in Booty Bay (Fishbot 5000's Rare Fish turn-ins, Riggle Bassbait's Master
+  Angler, Jang's Apprentice Angler) only show as available on Sundays, when the contest runs; other days they count as
+  event quests ("Fishing Extravaganza quest - Sundays only"), like the holidays.
+- WoW Forever: the Cozy Sleeping Bag chain is in the book - ... and that note you found (Horde from The Barrens,
+  Alliance from Westfall), Stepping Stones, Scramble, Wet Job, Eagle's Fist and This Must Be The Place - with where
+  each step starts and ends on the map, what to do at each (the Loch Modan Dam figurine, the Thoradin's Wall jumping
+  puzzle), and the order they come in. None of it was in Wowhead's Forever quest list.
+- WoW Forever: Magus Wordeen Voidglare's Blood in the Streets (Tarren Mill, the Horde way into Dalaran) only shows once
+  both Key to the City and Dalaran Patrols are handed in.
+
 v1.9.28
 - Quests only offered while another one can be taken (Zamek's Distraction, in the Shimmering Flats: only while you're
   on Keeping Pace) no longer show as available before then.

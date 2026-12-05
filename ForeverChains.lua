@@ -44,6 +44,17 @@ C[98095] = C[98095] or 98094
 C[97287] = C[97287] or 96984
 C[96984] = C[96984] or 92434
 C[92434] = C[92434] or 93680
+-- ...and Blood in the Streets also waits for Dalaran Patrols (Wordeen's step after Prison Break In) - "with you having
+-- dealt with their patrols" (Wowhead's Horde attunement guide: Key to the City and Dalaran Patrols both, then Blood)
+do
+	local R = PintsQuestReqs
+	if R and R.c and R.q then
+		R.c[90007] = R.c[90007] or { 8, 93680, 0, 0, 0, 0 }
+		R.c[90008] = R.c[90008] or { 8, 545, 0, 0, 0, 0 }
+		R.c[90009] = R.c[90009] or { -1, 90007, 90008, 0, 0, 0 }
+		R.q[92434] = R.q[92434] or { 0, 0, 0, 0, 0, 0, 90009 }
+	end
+end
 -- Zephras Isle: each quest's place in its Wowhead quest series (December 2026), where the chains above don't have it
 for id, prev in pairs({
 [92461]=92460,[92465]=92464,[92467]=92466,[92470]=92469,[92472]=92470,[92517]=92514,[92528]=92529,[92529]=93036,[92550]=92528,[92579]=92550,[92640]=94568,[92682]=92679,[92703]=92693,[92834]=92840,[92840]=99260,[92850]=92849,[92860]=92834,[92947]=93065,[93065]=92640,[93089]=94369,[93090]=93836,[93161]=93173,[93738]=93737,[93836]=92646,[93927]=93926,[94369]=93835,[94568]=92644,[94946]=93089,[94947]=94946,[95349]=93090,[95350]=95349,[96996]=97205,[99260]=92850
@@ -67,3 +78,57 @@ for id, prev in pairs({
 [96983]=96959,[97176]=97177,[97177]=97175,[97289]=97288,[97290]=97289,[97291]=97290,[97292]=97291,[97328]=97329,[97986]=8152,[97987]=98109,
 [98109]=97986,[98342]=98341,[98362]=98739,[98738]=98404,[98739]=98342,[98823]=95664,[99187]=93030,
 }) do C[id] = C[id] or prev end
+-- Grom'gol, Kin'weelay's Drowned City chain (Warcraft Tavern and Conquest Capped guides, Dec 2026): The Vile Reef >
+-- The Gurubashi Legends of Old > Locating the Lost City > The Drowned City > A Tale Spun Around the Fire; Commander
+-- Aggro'gosh's The Only Good Brinescale... after his Enemies in the Water. (The Gurubashi Legends of Old isn't in
+-- Wowhead's Forever list, so it's added here.)
+local N, G = PintsQuestWowhead.new, PintsQuestWowhead.giv
+if N and not N[95748] then N[95748] = { "The Gurubashi Legends of Old", 40, 30, 1, 33, 0 } end
+if G and not G[95748] then G[95748] = { "Kin'weelay", "Stranglethorn Vale", 32.2, 27.8, "Kin'weelay", "Stranglethorn Vale", 32.2, 27.8 } end
+for id, prev in pairs({ [95748] = 629, [95770] = 95748, [95775] = 95770, [96078] = 95775, [95776] = 95773 }) do
+	C[id] = C[id] or prev
+end
+-- The Cozy Sleeping Bag chain (level 14+; Wowhead's quest pages and its Cozy Sleeping Bag guide, Dec 2026): none of
+-- it is in Wowhead's Forever quest list, so the quests, where each step is and what to do are added here. Horde start
+-- in The Barrens and Alliance in Westfall (the same two spots, reversed); Stepping Stones is on a Nailed Plank where
+-- that first quest ends.
+do
+	local W = PintsQuestWowhead
+	local N, G = W.new, W.giv
+	W.text = W.text or {}
+	local T = W.text
+	local horde = UnitFactionGroup and UnitFactionGroup("player") ~= "Alliance"
+	local BAR, WF = { "The Barrens", 46.7, 74.3 }, { "Westfall", 37.0, 50.0 }
+	local STEPS = {
+		-- id, title, level, min level, faction (0 both/1 Horde/2 Alliance), zone, start, start spot, end, end spot
+		{ 79007, "... and that note you found", 22, 14, 1, 17, "Burned-Out Remains", BAR, "Burned-Out Remains", WF },
+		{ 79008, "... and that note you found", 22, 14, 2, 40, "Burned-Out Remains", WF, "Burned-Out Remains", BAR },
+		{ 79192, "Stepping Stones", 24, 14, 0, 406, "Nailed Plank", horde and WF or BAR, "Pocket Litter", { "Stonetalon Mountains", 40.6, 52.4 } },
+		{ 79980, "Scramble", 24, 14, 0, 406, "Pocket Litter", { "Stonetalon Mountains", 40.6, 52.4 }, "Mound of Dirt", { "Stonetalon Mountains", 39.6, 49.8 } },
+		{ 79974, "Wet Job", 32, 14, 0, 406, "Mound of Dirt", { "Stonetalon Mountains", 39.6, 49.8 }, "Eagle Figurine", { "Loch Modan", 49.4, 12.9 } },
+		{ 79975, "Eagle's Fist", 32, 14, 0, 38, "Eagle Figurine", { "Loch Modan", 49.4, 12.9 }, "Messenger Bag", { "Hillsbrad Foothills", 87.3, 49.6 } },
+		{ 79976, "This Must Be The Place", 32, 14, 0, 267, "Messenger Bag", { "Hillsbrad Foothills", 87.3, 49.6 }, "Hastily Rolled-Up Satchel", { "Hillsbrad Foothills", 87.3, 49.6 } },
+	}
+	for _, s in ipairs(STEPS) do
+		if N and not N[s[1]] then N[s[1]] = { s[2], s[3], s[4], s[5], s[6], 0 } end
+		if G and not G[s[1]] then G[s[1]] = { s[7], s[8][1], s[8][2], s[8][3], s[9], s[10][1], s[10][2], s[10][3] } end
+	end
+	T[79007] = { "Find the Burned-Out Remains in the cart wreckage at the Alexston Farmstead in Westfall (37, 50). (Horde: the chain starts at the burnt tower south of Camp Taurajo in The Barrens, 46.7, 74.3.)",
+		"\"Not all that burns is lost. Find the twin land, find the place.\"" }
+	T[79008] = { "Find the Burned-Out Remains at the burnt tower south of Camp Taurajo in The Barrens (46.7, 74.3). (Alliance: the chain starts at the Alexston Farmstead in Westfall, 37, 50.)",
+		"\"Not all that burns is lost. Find the twin land, find the place.\"" }
+	T[79192] = { "Take the path northeast of Sun Rock Retreat in Stonetalon Mountains (50.9, 52.3) up to the abandoned camp (40.6, 52.4) and click the Pocket Litter on top of a box. Optional there: light the campfire (Rekindle) with the Simple Wood and Flint and Tinder." }
+	T[79980] = { "From the abandoned camp, climb the hill straight north, then jump across from the edge to the Mound of Dirt (39.6, 49.8) and click it." }
+	T[79974] = { "Loch Modan Dam (49.4, 12.9): jump onto the carved heads facing the Wetlands to reach the Eagle Figurine and click it. Horde: Alliance guards on the roads in - a potion of invisibility or a careful route helps." }
+	T[79975] = { "Thoradin's Wall, on the Hillsbrad/Arathi border: from the cart on the Hillsbrad side (87.3, 49.6) climb into the wall (a jumping puzzle - turn speed boosts off), go through the room in the wall and look outside to the right for the hanging Messenger Bag." }
+	T[79976] = { "Click the Hastily Rolled-Up Satchel just below the Messenger Bag in Thoradin's Wall for the Cozy Sleeping Bag (lie in it for up to +3% experience for two hours)." }
+	-- the chain, step by step (Stepping Stones after either faction's first quest)
+	for id, prev in pairs({ [79980] = 79192, [79974] = 79980, [79975] = 79974, [79976] = 79975 }) do C[id] = C[id] or prev end
+	local R = PintsQuestReqs
+	if R and R.c and R.q then
+		R.c[90004] = R.c[90004] or { 8, 79007, 0, 0, 0, 0 }
+		R.c[90005] = R.c[90005] or { 8, 79008, 0, 0, 0, 0 }
+		R.c[90006] = R.c[90006] or { -2, 90004, 90005, 0, 0, 0 }
+		R.q[79192] = R.q[79192] or { 0, 0, 0, 0, 0, 0, 90006 }
+	end
+end

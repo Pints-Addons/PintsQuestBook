@@ -217,6 +217,8 @@ local function ApplyWowhead()
 	for id, x in pairs(W.xp or {}) do local q = d.quests[id]; if q then q.fullXP = x end end
 	-- quest chains as WoW Forever has them (Wowhead's "Series" for the dungeon quests): the step before each one
 	for id, prev in pairs(W.chain or {}) do local q = d.quests[id]; if q then q[7] = prev end end
+	-- what to do, written by hand for quests Wowhead gives no text for (W.text[id] = { objective, story })
+	for id, t in pairs(W.text or {}) do local q = d.quests[id]; if q then if t[1] then q[15] = t[1] end; if t[2] then q.desc = t[2] end end end
 	-- every quest's level, experience and rewards from Wowhead's quest lists (WowheadRewards.lua)
 	for id, w in pairs(W.rew or {}) do
 		local q = d.quests[id]

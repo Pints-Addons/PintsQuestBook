@@ -585,15 +585,20 @@ local function WarmDone()
   end)
 end
 -- "done" | "log" | "ready" (turn in) | "available" | "later" (level) | "locked" (earlier step first) | "event" (holiday)
-local EVENT_SORT = { [-22] = true, [-284] = true, [-364] = true, [-365] = true, [-366] = true, [-369] = true }
+local EVENT_SORT = { [-22] = true, [-284] = true, [-364] = true, [-365] = true, [-366] = true, [-369] = true, [-401] = true }
+-- (-401: our own sort for the Stranglethorn Fishing Extravaganza - Sundays only)
 -- (-365: the Ahn'Qiraj War Effort - "The Horde/Alliance Needs Your Help!" - not running; no holiday turns it on)
 -- quests filed under a town that belong to an event: the Darkmoon Faire heralds (Kruban Darkblade, Melnan Darkstone)
 -- only walk the capitals in the days before the Faire
-local EVENT_Q = { [7905] = -364, [7926] = -364 }
+local EVENT_Q = { [7905] = -364, [7926] = -364,
+  -- the Stranglethorn Fishing Extravaganza in Booty Bay (Sundays): Riggle Bassbait's Master Angler, Jang's Apprentice
+  -- Angler and Fishbot 5000's Rare Fish turn-ins
+  [8193] = -401, [8194] = -401, [8221] = -401, [8224] = -401, [8225] = -401 }
+NS.EVENT_Q = EVENT_Q
 -- which holidays are on today: the in-game calendar if this game has one, otherwise the fixed-date ones by the date
 local ACTIVE_SORT = {}
 local HOLIDAY = { ["Lunar Festival"] = -366, ["Darkmoon Faire"] = -364, ["Midsummer Fire Festival"] = -369, ["Children's Week"] = -284,
-  ["Hallow's End"] = -22, ["Feast of Winter Veil"] = -22, ["Harvest Festival"] = -22, ["Noblegarden"] = -22, ["Love is in the Air"] = -22 }
+  ["Hallow's End"] = -22, ["Fishing Extravaganza"] = -401, ["Feast of Winter Veil"] = -22, ["Harvest Festival"] = -22, ["Noblegarden"] = -22, ["Love is in the Air"] = -22 }
 local holidayBusy
 local function CheckHolidays()
   -- (turning the calendar's page fires the update this listens to: never run inside itself, and leave the page alone
@@ -619,6 +624,15 @@ local function CheckHolidays()
       end
     end)
     if not ok then found = false end
+  end
+  -- the Fishing Extravaganza: every Sunday (server day), calendar or not
+  do
+    local wd
+    if C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime then
+      local ok, now = pcall(C_DateAndTime.GetCurrentCalendarTime); wd = ok and now and now.weekday
+    end
+    if not wd then wd = tonumber(date("%w")) + 1 end
+    if wd == 1 then ACTIVE_SORT[-401] = true end
   end
   if not found then
     -- no calendar: the holidays that fall on the same dates every year
@@ -2896,7 +2910,9 @@ local function LinkStatus(tt, link)
     elseif st == "locked" then
       local prev = q[7] and D.quests[q[7]]
       line, r, g, b = "Not yet - do " .. (prev and ("\"" .. prev[1] .. "\"") or "the quest before it") .. " first", 1, 0.6, 0.2
-    elseif st == "event" then line, r, g, b = "Holiday quest - only during its event", 1, 0.6, 0.2
+    elseif st == "event" then
+      if (EVENT_Q[id] or q[4]) == -401 then line, r, g, b = "Fishing Extravaganza quest - Sundays only", 1, 0.6, 0.2
+      else line, r, g, b = "Holiday quest - only during its event", 1, 0.6, 0.2 end
     elseif st == "available" then
       if IsTrivial(q[2], id) then line, r, g, b = "You can take it (low level for you - little XP)", 0.6, 0.6, 0.6
       else line, r, g, b = "You can take this quest now", 1, 0.82, 0 end

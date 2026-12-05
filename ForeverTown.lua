@@ -85,7 +85,7 @@ local ADD = {
 [267325]={"Walter Mason","Junior Mining Trainer",1,"p:Mining",0,{1420,32.2,65.4,1420,32.2,65.6}},
 [267326]={"Florence Nightshade","Junior Herbalism Trainer",1,"p:Herbalism",0,{1420,32.4,65.2}},
 [276067]={"Angus Hammerhand","Blacksmith",1,"repair,v:trade",0,{1420,21.2,45.8}},
-[17209]={"William Kielar","Spectral Gryphon Master",0,"flight",0,{1423,22.2,31.4,1423,22.4,31.6}},
+-- (William Kielar, Spectral Gryphon Master in Eastern Plaguelands, left out: Wowhead lists him, but he isn't there in game)
 [240631]={"Taylor Stitchings","Tailoring Supplies",0,"v:trade",0,{1423,94.6,83.4,1423,94.6,83.6}},
 [240632]={"Tanya Hyde","Leatherworking Supplies",0,"v:trade",0,{1423,94.2,93.2}},
 [240633]={"Smith","Blacksmithing Supplies",0,"repair,v:trade",0,{1423,98.4,77,1423,98.6,77}},
