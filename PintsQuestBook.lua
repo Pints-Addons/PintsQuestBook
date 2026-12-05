@@ -2936,6 +2936,8 @@ SLASH_PINTSQUESTBOOK2 = "/questbook"
 SlashCmdList.PINTSQUESTBOOK = function(msg)
   local rawMsg = msg or ""
   msg = (msg or ""):lower()
+  if msg == "share" then if NS.ShareWindow then NS.ShareWindow(true) end; return end
+  if msg == "shareoff" then db.dungeonShare = (db.dungeonShare == false); print("|cffd4a24cQuest Book|r: quest sharing window on entering a dungeon " .. (db.dungeonShare and "on." or "off.")); return end
   if msg == "tracker" then db.tracker = not db.tracker; if NS.RefreshTracker then NS.RefreshTracker() end
     print("|cffd4a24cQuest Book|r: tracker " .. (db.tracker and "on" or "off")); return end
   if msg == "auto" then db.autoAccept = not db.autoAccept; db.autoTurnIn = db.autoAccept

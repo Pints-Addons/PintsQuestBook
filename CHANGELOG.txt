@@ -1,5 +1,10 @@
 Pint's Quest Book - Changelog
 
+v1.9.30
+- Going into a dungeon with a group: a window lists the quests in your log for that dungeon, which of your party already
+  have each one (green) and who still needs it, with a Share button for each and Share all. It comes up once per entry;
+  /qb share brings it back, /qb shareoff turns it off.
+
 v1.9.29
 - WoW Forever map: no more flight master icon for William Kielar (Spectral Gryphon Master) in Eastern Plaguelands -
   Wowhead lists him, but there's no flight path there in game.
