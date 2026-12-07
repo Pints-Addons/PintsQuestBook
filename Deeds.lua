@@ -189,6 +189,27 @@ local function Build()
 end
 
 ---------------------------------------------------------------- gathering the facts
+-- how many named areas this character has discovered on the two continents (the game's map exploration), or nil
+local explored, exploredAt = nil, 0
+local function ExploredPlaces()
+  if not (C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures and C_Map and C_Map.GetMapChildrenInfo) then return nil end
+  if explored and GetTime() - exploredAt < 5 then return explored end
+  local n, seen = 0, {}
+  local ZONE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3
+  for _, cont in ipairs({ 1414, 1415 }) do
+    local ok, kids = pcall(C_Map.GetMapChildrenInfo, cont, ZONE, true)
+    for _, z in ipairs(ok and kids or {}) do
+      if not seen[z.mapID] then
+        seen[z.mapID] = true
+        local ok2, tex = pcall(C_MapExplorationInfo.GetExploredMapTextures, z.mapID)
+        if ok2 and type(tex) == "table" then n = n + #tex end
+      end
+    end
+  end
+  if n == 0 then return nil end      -- (nothing at all: the game isn't saying - the book's own notes instead)
+  explored, exploredAt = n, GetTime()
+  return n
+end
 local function Context(st)
   local c = { level = UnitLevel("player") or 1, hardcore = C_GameRules and C_GameRules.IsHardcoreActive and C_GameRules.IsHardcoreActive() or false }
   local money = GetMoney() or 0
@@ -214,7 +235,10 @@ local function Context(st)
     end
   end
   c.visit, c.bosses = st.stats.visit, st.stats.bosses
-  local sc = 0; for _ in pairs(st.stats.sub) do sc = sc + 1 end
+  -- named places discovered: the game's own record (the areas lit on the world map - each "Discovered Echo Isles"),
+  -- so walking through a place you'd found before doesn't count; the book's own notes only where the game can't say
+  local sc = ExploredPlaces()
+  if not sc then sc = 0; for _ in pairs(st.stats.sub) do sc = sc + 1 end end
   c.subCount = sc
   c.hk = 0
   if GetPVPLifetimeStats then local hk = GetPVPLifetimeStats(); c.hk = tonumber(hk) or 0 end

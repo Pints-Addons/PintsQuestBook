@@ -205,6 +205,12 @@ local function ApplyWowhead()
 		end
 	end
 	for _, id in ipairs(W.gone or {}) do local q = d.quests[id]; if q then q.notHere = true; q.whGone = true end end
+	-- givers Wowhead places that players couldn't find there (W.unseen, ForeverChains.lua): off the map until you've
+	-- been offered the quest yourself - then the recording shows it as usual
+	for _, id in ipairs(W.unseen or {}) do
+		local q, r = d.quests[id], rec and rec.quests and rec.quests[id]
+		if q and not (r and r.t) then q.notHere = true end
+	end
 	for id, n in pairs(W.new or {}) do
 		if not d.quests[id] then
 			local q = { n[1], n[2], n[3], n[5], n[4], n[6], 0, 0, 0, "", "", "", 0, 0, "", 0, 0, -1, 0, 0, -1, 0, 0 }

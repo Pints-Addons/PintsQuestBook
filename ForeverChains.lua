@@ -132,3 +132,16 @@ do
 		R.q[79192] = R.q[79192] or { 0, 0, 0, 0, 0, 0, 90006 }
 	end
 end
+
+-- Hilda the Breaker (As Above, So Below) and Ephram Barbaro (The One That Got Away), west of Brill in Tirisfal Glades,
+-- only turn up once Bandarion Keep and A Righteous Cause are both done (seen in game, December 2026)
+do
+	local R = PintsQuestReqs
+	if R and R.c and R.q then
+		R.c[90010] = R.c[90010] or { 8, 96899, 0, 0, 0, 0 }
+		R.c[90011] = R.c[90011] or { 8, 96896, 0, 0, 0, 0 }
+		R.c[90012] = R.c[90012] or { -1, 90010, 90011, 0, 0, 0 }
+		R.q[99152] = R.q[99152] or { 0, 0, 0, 0, 0, 0, 90012 }
+		R.q[99153] = R.q[99153] or { 0, 0, 0, 0, 0, 0, 90012 }
+	end
+end

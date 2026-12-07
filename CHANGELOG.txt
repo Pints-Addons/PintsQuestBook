@@ -1,5 +1,16 @@
 Pint's Quest Book - Changelog
 
+v1.9.31
+- Chat: pointing at a quest link shows its details at once - level, where it starts and is turned in, what it asks and
+  gives - no click or Shift needed.
+- Minimap quest icons: pressing Shift while the tooltip is up shows each quest's details straight away (it only did
+  when Shift was held before pointing at the icon).
+- WoW Forever: As Above, So Below (Hilda the Breaker) and The One That Got Away (Ephram Barbaro), west of Brill in
+  Tirisfal Glades, only show once Bandarion Keep and A Righteous Cause are both done - that's when the two turn up.
+- Achievements: "Places Discovered" counts the places the game says you've discovered (the areas lit on your world map),
+  not every sub-area the book noticed you walk through - so passing through a place you found long ago no longer
+  counts as a discovery. A character that had found more than the book had noted may earn the next ones at once.
+
 v1.9.30
 - Going into a dungeon with a group: a window lists the quests in your log for that dungeon, which of your party already
   have each one (green) and who still needs it, with a Share button for each and Share all. It comes up once per entry;

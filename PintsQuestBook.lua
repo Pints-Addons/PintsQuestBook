@@ -3089,3 +3089,34 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
 end)
+
+-- pointing at a quest link in chat: its details straight away (the book's own tooltip - level, where it starts and ends,
+-- what it asks and gives - or the game's when the book doesn't have it); gone when you move off it
+do
+  local function Enter(frame, link)
+    if type(link) ~= "string" then return end
+    local id = tonumber(link:match("^quest:(%d+)"))
+    if not id then return end
+    GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
+    local ok, shown = pcall(NS.QuestTooltip, GameTooltip, id)
+    if not (ok and shown) then pcall(GameTooltip.SetHyperlink, GameTooltip, link) end
+    GameTooltip:Show()
+    frame.pqbLinkTip = true
+  end
+  local function Leave(frame) if frame.pqbLinkTip then frame.pqbLinkTip = nil; GameTooltip:Hide() end end
+  local hooked = {}
+  local function Hook(f)
+    if f and not hooked[f] and f.HookScript then
+      hooked[f] = true
+      pcall(f.HookScript, f, "OnHyperlinkEnter", Enter)
+      pcall(f.HookScript, f, "OnHyperlinkLeave", Leave)
+    end
+  end
+  local w = CreateFrame("Frame")
+  w:RegisterEvent("PLAYER_LOGIN")
+  w:SetScript("OnEvent", function()
+    for i = 1, (NUM_CHAT_WINDOWS or 10) do Hook(_G["ChatFrame" .. i]) end
+    -- (chat windows opened later: whispers popped out into their own tab)
+    if FCF_OpenTemporaryWindow then hooksecurefunc("FCF_OpenTemporaryWindow", function() for _, n in ipairs(CHAT_FRAMES or {}) do Hook(_G[n]) end end) end
+  end)
+end
