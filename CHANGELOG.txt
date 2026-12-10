@@ -1,5 +1,8 @@
 Pint's Quest Book - Changelog
 
+v1.9.32
+- WoW Forever: Onyxia's Lair is open (9 December) - its chapter is back in the book's zone menus.
+
 v1.9.31
 - Chat: pointing at a quest link shows its details at once - level, where it starts and is turned in, what it asks and
   gives - no click or Shift needed.

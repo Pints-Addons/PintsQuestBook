@@ -1056,12 +1056,14 @@ local function DropButton(parent, w)
   return b
 end
 
+-- raids open on WoW Forever (the others stay out of the book until they do)
+NS.FOREVER_RAIDS_OPEN = { ["Onyxia's Lair"] = true }   -- (9 December 2026)
 ---------------------------------------------------------------- zone menus
 local function ZonesInGroup(g)
   local list = {}
   for id, z in pairs(NS.ZONES) do
     -- (WoW Forever: raids haven't opened there, so they stay out of the book until they do)
-    local closedRaid = z[5] == "raid" and type(issecretvalue) == "function"
+    local closedRaid = z[5] == "raid" and type(issecretvalue) == "function" and not NS.FOREVER_RAIDS_OPEN[z[1]]
     if z[2] == g and not closedRaid and (z[5] ~= "class" or z[6] == select(2, UnitClass("player"))) then list[#list + 1] = id end
   end
   local order = { zone = 1, city = 2, dungeon = 3, raid = 4, bg = 5, class = 1, prof = 2, event = 1 }
