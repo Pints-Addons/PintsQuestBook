@@ -2,6 +2,8 @@
 -- Classic list doesn't have (the City of Dalaran's, the new class and Junior gathering trainers...), from Wowhead's WoW
 -- Forever NPC pages (November 19, 2026). add[id] = { name, title, faction (0 both/1 Horde/2 Alliance), "categories",
 -- trainer class, { uiMapID, x%, y%, ... } }; placed in the world at login, like the Forever mailboxes.
+-- (Wowhead lists the Alliance camp in the Riverglades - around 63,83, with Gretchen Mayberry's gryphons - as serving both
+-- factions; they're the Alliance's, so they're marked Alliance here and stay off Horde maps)
 local ADDON, NS = ...
 if type(issecretvalue) ~= "function" then return end   -- (WoW Forever only)
 local ADD = {
@@ -157,17 +159,17 @@ local ADD = {
 [256658]={"Gur'dok","Journeyman Blacksmith",1,"p:Blacksmithing",0,{2548,60,46.2}},
 [256673]={"Grik","Stable Master",1,"stable",0,{2548,58.2,45}},
 [256675]={"Innkeeper Toka","Innkeeper",1,"inn,v:drink,v:food",0,{2548,58,45}},
-[257087]={"Gretchen Mayberry","Gryphon Master",0,"flight",0,{2548,60.6,81.4,2548,60.6,81.6}},
+[257087]={"Gretchen Mayberry","Gryphon Master",2,"flight",0,{2548,60.6,81.4,2548,60.6,81.6}},
 [257292]={"Brakkit","Banker",0,"bank",0,{2548,76.8,54.2}},
 [257294]={"Lizi Pinchwhistle","Banker",0,"bank",0,{2548,76.8,54.2}},
-[257595]={"Barracks Master Harlan","Innkeeper",0,"inn,v:drink,v:food",0,{2548,64.6,84}},
-[259250]={"Alphonse Dumas","Journeyman Blacksmith",0,"p:Blacksmithing",0,{2548,64.4,82}},
-[259287]={"Melanie Sable","Expert Enchanter",0,"p:Enchanting",0,{2548,66.2,83.2}},
+[257595]={"Barracks Master Harlan","Innkeeper",2,"inn,v:drink,v:food",0,{2548,64.6,84}},
+[259250]={"Alphonse Dumas","Journeyman Blacksmith",2,"p:Blacksmithing",0,{2548,64.4,82}},
+[259287]={"Melanie Sable","Expert Enchanter",2,"p:Enchanting",0,{2548,66.2,83.2}},
 [259766]={"Mika Darby","Blacksmithing Supplies",0,"repair,v:trade",0,{2548,77.8,52}},
-[259859]={"Wheatley","Stable Master",0,"stable",0,{2548,63.4,85,2548,63.6,85}},
-[259860]={"Martha Wellsworth","General Goods",0,"v:ammo,v:bags,v:drink,v:reagents",0,{2548,64.2,84}},
-[259861]={"Paige Armstrong","Weaponsmith & Armorcrafter",0,"repair",0,{2548,64.2,82}},
-[259863]={"Cassandra Wheeler","Food & Drink",0,"v:drink,v:food",0,{2548,64.4,82.8,2548,64.6,82.8}},
+[259859]={"Wheatley","Stable Master",2,"stable",0,{2548,63.4,85,2548,63.6,85}},
+[259860]={"Martha Wellsworth","General Goods",2,"v:ammo,v:bags,v:drink,v:reagents",0,{2548,64.2,84}},
+[259861]={"Paige Armstrong","Weaponsmith & Armorcrafter",2,"repair",0,{2548,64.2,82}},
+[259863]={"Cassandra Wheeler","Food & Drink",2,"v:drink,v:food",0,{2548,64.4,82.8,2548,64.6,82.8}},
 [260343]={"Maka","General Goods",1,"v:ammo,v:bags,v:drink,v:reagents",0,{2548,58.2,45.8}},
 [260525]={"Tallow Sparksocket","Stable Master",0,"stable",0,{2548,78.4,54,2548,78.6,53.8}},
 [260543]={"Mizzy","Banker",0,"bank",0,{2548,76.6,54}},
@@ -180,12 +182,12 @@ local ADD = {
 [260570]={"Stitch Pinwizzle","Tailoring Supplies",0,"v:trade",0,{2548,77.2,51.4,2548,77.2,51.6}},
 [261313]={"Naluk","Butcher",1,"v:food",0,{2548,57.8,45.8}},
 [263230]={"Dorb","Rare Goods",0,"v:potions",0,{2548,63.8,17}},
-[268663]={"Penny Pinderton","Fruit Vendor",0,"v:drink,v:food",0,{2548,62,81}},
-[270570]={"Justine Kai","Quartermaster",0,"v:ammo,v:bags,v:drink,v:reagents",0,{2548,64,80.6}},
-[271005]={"Burt Lazlo","Bartender",0,"v:drink",0,{2548,64.6,84.2}},
+[268663]={"Penny Pinderton","Fruit Vendor",2,"v:drink,v:food",0,{2548,62,81}},
+[270570]={"Justine Kai","Quartermaster",2,"v:ammo,v:bags,v:drink,v:reagents",0,{2548,64,80.6}},
+[271005]={"Burt Lazlo","Bartender",2,"v:drink",0,{2548,64.6,84.2}},
 [272435]={"Goren Grayfellow","Armorer",0,"repair",0,{2548,37.8,76}},
-[272437]={"Marla Bell","Reagent Vendor",0,"v:reagents",0,{2548,62.2,85.8}},
-[272646]={"Miranda Turner","Cooking Supplier",0,"v:drink,v:trade",0,{2548,63.4,82.4,2548,63.4,82.6}},
+[272437]={"Marla Bell","Reagent Vendor",2,"v:reagents",0,{2548,62.2,85.8}},
+[272646]={"Miranda Turner","Cooking Supplier",2,"v:drink,v:trade",0,{2548,63.4,82.4,2548,63.4,82.6}},
 [251364]={"Destin Thriceforged","Weapon Merchant",0,"repair",0,{2521,43.4,23.4,2521,43.4,23.6}},
 [251373]={"Xyton Silverwind","Druid Trainer",0,"class",11,{2521,41.6,23.4}},
 [251374]={"Windshaper Boro","Shaman Trainer",1,"class",7,{2521,42.7,23.5,2521,42.8,23.4}},

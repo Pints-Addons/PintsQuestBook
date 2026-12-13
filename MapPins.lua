@@ -115,11 +115,14 @@ local function BuildTown()
       if mapID then add(mapID, x, y, info, sp[k], sp[k + 1], sp[k + 2]) end
     end
   end
-  local mailInfo = { name = "Mailbox", fac = 0, cats = { "mail" } }
+  -- (a mailbox in a faction's town is that faction's: see NS.MailFaction)
+  local mailInfos = {}
   local m = T.mail
   for k = 1, #m, 3 do
     local _, mapID, x, y = NS.Locate(m[k], m[k + 1], m[k + 2])
-    if mapID then add(mapID, x, y, mailInfo, m[k], m[k + 1], m[k + 2]) end
+    local mf = NS.MailFaction and NS.MailFaction(k) or 0
+    mailInfos[mf] = mailInfos[mf] or { name = "Mailbox", fac = mf, cats = { "mail" } }
+    if mapID then add(mapID, x, y, mailInfos[mf], m[k], m[k + 1], m[k + 2]) end
   end
   -- some places weren't worked out yet (the game only allows so much per frame): build it again next time the map
   -- draws, instead of keeping a list with most of the townsfolk missing (why the icons didn't show)
@@ -202,9 +205,11 @@ local function AddBand(g, q)
   local b = Band(q)
   if not g.band or b < g.band then g.band = b end
 end
--- repeatable quests (turn-ins you can do again and again, like Bounty Hunter Kolark's Thorium Shells): a blue "?", as
--- the game itself shows over the NPC, instead of a "!"
-local REPEATABLE = { [7341] = true }               -- A Fair Trade (Thorium Shells, Orgrimmar)
+-- repeatable quests: a blue "!" - or a blue "?" for repeatable turn-ins (hand in the goods, no quest to pick up first,
+-- like Bounty Hunter Kolark's Thorium Shells), as the game itself shows over the NPC
+local REPEAT_TURNIN = { [7341] = true }            -- A Fair Trade (Thorium Shells, Orgrimmar)
+local REPEATABLE = { [7341] = true,                -- A Fair Trade
+  [889] = true, [5042] = true, [5043] = true, [5044] = true, [5045] = true, [5046] = true }   -- Mangletooth's Blood Shard buffs (Camp Taurajo)
 local REPEAT_TITLE = { ["A Fair Trade"] = true }
 function NS.Repeatable(id)
   if REPEATABLE[id] then return true end
@@ -212,7 +217,12 @@ function NS.Repeatable(id)
   local q = D and D.quests[id]
   return q and REPEAT_TITLE[q[1]] or false
 end
-local function QIcon(p) return (p.kind == "qavail" and p.rep) and ICON.qturn or ICON[p.cat or p.kind] or ICON.repair end
+local function RepTurnIn(p)
+  if not (p.kind == "qavail" and p.rep and p.quests) then return false end
+  for _, id in ipairs(p.quests) do if not REPEAT_TURNIN[id] then return false end end
+  return true
+end
+local function QIcon(p) return RepTurnIn(p) and ICON.qturn or ICON[p.cat or p.kind] or ICON.repair end
 local function TintBang(tex, p)
   if p.kind == "qavail" and p.rep then tex:SetDesaturated(true); tex:SetVertexColor(0.35, 0.7, 1)
   elseif p.kind == "qavail" and p.low then tex:SetDesaturated(true); tex:SetVertexColor(0.85, 0.85, 0.85)
@@ -452,7 +462,7 @@ function PintsStorybookPinMixin:OnMouseEnter()
       local q = D.quests[id]
       local note = (FOREVER and not q.checked and not (q.wh and not q.whMoved)) and "  |cff808080(not seen in game yet)|r" or ""
       if p.kind == "qavail" and NS.IsTrivial(q[2]) then GameTooltip:AddLine(("[%d] %s"):format(q[2] or 0, q[1]) .. note, 0.6, 0.6, 0.6)
-      else GameTooltip:AddLine(("[%d] %s"):format(q[2] or 0, q[1]) .. note .. ((NS.DoneBefore and NS.DoneBefore(id)) and "  |cff59b3ff(repeatable - done before)|r" or ""), 1, 1, 1) end
+      else GameTooltip:AddLine(("[%d] %s"):format(q[2] or 0, q[1]) .. note .. ((NS.DoneBefore and NS.DoneBefore(id)) and "  |cff59b3ff(repeatable - done before)|r" or (p.kind == "qavail" and NS.Repeatable(id)) and "  |cff59b3ff(repeatable)|r" or ""), 1, 1, 1) end
       if IsShiftKeyDown() then QuestDetail(GameTooltip, id, q) end
     end
     if not IsShiftKeyDown() then GameTooltip:AddLine("Hold Shift for each quest's details", 0.5, 0.5, 0.5) end
@@ -839,7 +849,8 @@ local function Gather(cont, px, py)
       local mailInfo = { name = "Mailbox", fac = 0, cats = { "mail" } }
       local ml = T.mail
       for k = 1, #ml, 3 do
-        if ml[k] == cont and math.abs(ml[k + 1] - px) < reach and math.abs(ml[k + 2] - py) < reach then
+        local mf = NS.MailFaction and NS.MailFaction(k) or 0
+        if ml[k] == cont and math.abs(ml[k + 1] - px) < reach and math.abs(ml[k + 2] - py) < reach and (mf == 0 or mf == fac) then
           near[#near + 1] = { ml[k + 1], ml[k + 2], { info = mailInfo, cat = "mail", map = cont, wx = ml[k + 1], wy = ml[k + 2] } }
         end
       end

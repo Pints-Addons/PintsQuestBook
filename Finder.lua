@@ -254,7 +254,7 @@ local function Search(cat, text)
 		for k = 1, #sp, 3 do consider(n[1], T.strings[n[2]], cats, n[3], n[5], sp[k], sp[k + 1], sp[k + 2]) end
 	end
 	local ml = T.mail
-	for k = 1, #ml, 3 do consider("Mailbox", nil, { "mail" }, 0, nil, ml[k], ml[k + 1], ml[k + 2]) end
+	for k = 1, #ml, 3 do consider("Mailbox", nil, { "mail" }, NS.MailFaction and NS.MailFaction(k) or 0, nil, ml[k], ml[k + 1], ml[k + 2]) end
 	table.sort(out, function(a, b) return a.yards < b.yards end)
 	return out, cont
 end

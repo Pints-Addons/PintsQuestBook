@@ -1,5 +1,19 @@
 Pint's Quest Book - Changelog
 
+v1.9.33
+- Dig Rat Stew (Grub, The Barrens) is only listed once you've trained Journeyman Cooking - Grub doesn't offer it to an
+  Apprentice cook, though the quest database says any Cooking skill will do.
+- Map pins: repeatable quests get a blue "!" and say "(repeatable)" in the tooltip; repeatable turn-ins (like Kolark's
+  A Fair Trade) keep their blue "?". Mangletooth's Blood
+  Shard buffs at Camp Taurajo (Rising Spirit, Spirit of the Wind, Razorhide, Agamaggan's Agility, Agamaggan's Strength,
+  Wisdom of Agamaggan) count as repeatable.
+- WoW Forever: the Places Discovered achievements no longer come early - the world map there counts more lit areas than
+  you've discovered, so the count is now the smaller of that and the places the book has seen you go.
+- WoW Forever: the Alliance camp in the Riverglades (innkeeper, food, cooking, gryphons and the rest) no longer shows on
+  Horde characters' maps and minimap - Wowhead lists its people as serving both factions.
+- Mailboxes in the other faction's towns (Dalaran's, a faction camp's) no longer show on your map, minimap or in Find
+  nearest: a mailbox takes the faction of the townsfolk around it.
+
 v1.9.32
 - WoW Forever: Onyxia's Lair is open (9 December) - its chapter is back in the book's zone menus.
 

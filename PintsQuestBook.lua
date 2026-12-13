@@ -434,6 +434,41 @@ do
     if #out > 0 then T.mail = out end
   end)
 end
+-- whose a mailbox is: the faction of the townsfolk around it (within 60 yards, at least two of one faction and none of the
+-- other - a mailbox in Dalaran or a Riverglades camp is theirs); 0 for anyone. Worked out once per mailbox list.
+-- NS.MailFaction(k): k is the mailbox's place in T.mail (1, 4, 7...)
+local mailFac, mailFor
+function NS.MailFaction(k)
+  local T = _G.PintsTownData
+  local ml = T and T.mail
+  if not ml then return 0 end
+  if mailFor ~= ml then
+    mailFor, mailFac = ml, {}
+    local grid = {}
+    local function key(c, x, y) return c .. ":" .. math.floor(x / 100) .. ":" .. math.floor(y / 100) end
+    for _, n in pairs(T.npcs or {}) do
+      if n[3] == 1 or n[3] == 2 then
+        local sp = n[6]
+        for j = 1, #sp, 3 do
+          local kk = key(sp[j], sp[j + 1], sp[j + 2])
+          grid[kk] = grid[kk] or {}
+          table.insert(grid[kk], { sp[j + 1], sp[j + 2], n[3] })
+        end
+      end
+    end
+    for j = 1, #ml, 3 do
+      local c, x, y = ml[j], ml[j + 1], ml[j + 2]
+      local h, a = 0, 0
+      for dx = -1, 1 do for dy = -1, 1 do
+        for _, p in ipairs(grid[c .. ":" .. (math.floor(x / 100) + dx) .. ":" .. (math.floor(y / 100) + dy)] or {}) do
+          if (p[1] - x) ^ 2 + (p[2] - y) ^ 2 < 3600 then if p[3] == 1 then h = h + 1 else a = a + 1 end end
+        end
+      end end
+      mailFac[j] = (h >= 2 and a == 0 and 1) or (a >= 2 and h == 0 and 2) or 0
+    end
+  end
+  return mailFac[k] or 0
+end
 local function Waypoint(mapID, x, y, title)
   local cont, wx, wy = NS.MapToWorld(mapID, x, y)
   if cont and NS.ArrowTo then
@@ -648,24 +683,27 @@ NS.CheckHolidays = CheckHolidays
 local SKILL_NAME = { [164] = "Blacksmithing", [165] = "Leatherworking", [171] = "Alchemy", [182] = "Herbalism", [185] = "Cooking",
   [186] = "Mining", [197] = "Tailoring", [202] = "Engineering", [333] = "Enchanting", [356] = "Fishing", [393] = "Skinning",
   [129] = "First Aid", [40] = "Poisons" }
-local skills, skillsAt = {}, 0
+local skills, skillsMax, skillsAt = {}, {}, 0
 local function Skill(id)
   if GetTime() - skillsAt > 10 then
-    skillsAt = GetTime(); wipe(skills)
+    skillsAt = GetTime(); wipe(skills); wipe(skillsMax)
     for i = 1, (GetNumSkillLines and GetNumSkillLines() or 0) do
-      local name, header, _, rank = GetSkillLineInfo(i)
-      if name and not header then skills[name] = rank end
+      local name, header, _, rank, _, _, maxRank = GetSkillLineInfo(i)
+      if name and not header then skills[name] = rank; skillsMax[name] = maxRank end
     end
     -- (WoW Forever: no skill list - the professions you have, from the profession API)
     if not GetNumSkillLines and GetProfessions and GetProfessionInfo then
       for _, ix in pairs({ GetProfessions() }) do
-        local ok, name, _, rank = pcall(GetProfessionInfo, ix)
-        if ok and name then skills[name] = rank end
+        local ok, name, _, rank, maxRank = pcall(GetProfessionInfo, ix)
+        if ok and name then skills[name] = rank; skillsMax[name] = maxRank end
       end
     end
   end
-  return skills[SKILL_NAME[id] or ""] or 0
+  return skills[SKILL_NAME[id] or ""] or 0, skillsMax[SKILL_NAME[id] or ""] or 0
 end
+-- quests whose giver also wants the profession's next rank trained (its cap at least this), which the database leaves
+-- out: Grub's Dig Rat Stew isn't offered to an Apprentice cook (cap 75) - only once Journeyman Cooking (cap 150) is learned
+local SKILL_CAP = { [862] = 150 }
 local function Rep(faction)
   if GetFactionInfoByID then
     local ok, _, _, standing, _, _, value = pcall(GetFactionInfoByID, faction)
@@ -705,7 +743,10 @@ local function MeetsReqs(id, depth)
   local R = _G.PintsQuestReqs
   local q = R and R.q[id]
   if not q or (depth or 0) > 8 then return true end
-  if q[1] > 0 and Skill(q[1]) < q[2] then return false end
+  if q[1] > 0 then
+    local rank, cap = Skill(q[1])
+    if rank < q[2] or (SKILL_CAP[id] and cap < SKILL_CAP[id]) then return false end
+  end
   if q[3] > 0 and (Rep(q[3])) < q[4] then return false end
   if q[5] > 0 and (Rep(q[5])) >= q[6] then return false end
   if q[7] > 0 and not Cond(q[7], depth or 0) then return false end

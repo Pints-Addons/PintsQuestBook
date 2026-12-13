@@ -236,9 +236,12 @@ local function Context(st)
   end
   c.visit, c.bosses = st.stats.visit, st.stats.bosses
   -- named places discovered: the game's own record (the areas lit on the world map - each "Discovered Echo Isles"),
-  -- so walking through a place you'd found before doesn't count; the book's own notes only where the game can't say
+  -- so walking through a place you'd found before doesn't count; the book's own notes only where the game can't say.
+  -- (WoW Forever: its world map counts more lit areas than you've discovered - a character with about 20 places got
+  -- 50 Places Discovered - so there it's the smaller of the map's count and the book's notes of places you've been)
+  local notes = 0; for _ in pairs(st.stats.sub) do notes = notes + 1 end
   local sc = ExploredPlaces()
-  if not sc then sc = 0; for _ in pairs(st.stats.sub) do sc = sc + 1 end end
+  if not sc then sc = notes elseif type(issecretvalue) == "function" then sc = math.min(sc, notes) end
   c.subCount = sc
   c.hk = 0
   if GetPVPLifetimeStats then local hk = GetPVPLifetimeStats(); c.hk = tonumber(hk) or 0 end
