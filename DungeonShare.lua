@@ -153,7 +153,7 @@ end
 
 -- once per dungeon entry (not again for a reload or a death run inside the same one)
 local lastKey
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("DungeonShare:156", f)
 f:RegisterEvent("PLAYER_ENTERING_WORLD"); f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 f:SetScript("OnEvent", function()
 	local inside, kind = IsInInstance()

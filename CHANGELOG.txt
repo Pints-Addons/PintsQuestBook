@@ -1,5 +1,17 @@
 Pint's Quest Book - Changelog
 
+v1.9.34
+- Rares (WoW Forever): loot the game hadn't sent when the book set up its rares showed as "item 282711" in the alert,
+  the tooltip and the Rares page. It's asked for again whenever it's shown, and all of them a few at a time shortly after
+  you log in, so the names fill in.
+- Big stutter for the first minute after logging in or a /reload (WoW Forever), down to a few frames a second: setting up
+  quest areas, rares and mailboxes asked the game to convert map positions about 20,000 times, making tens of MB of
+  throwaway data. Each map is now converted once and the rest is simple arithmetic.
+- Smoother play: the icons and quest shading on the minimap were redrawn ten times a second even while you stood still.
+  They're only redrawn now when you move or turn, zoom the minimap, or something on it changes.
+- /qbperf shows which part of the book is using the most time and memory (/qbperf login measures the first 30
+  seconds after your next login or /reload).
+
 v1.9.33
 - Dig Rat Stew (Grub, The Barrens) is only listed once you've trained Journeyman Cooking - Grub doesn't offer it to an
   Apprentice cook, though the quest database says any Cooking skill will do.

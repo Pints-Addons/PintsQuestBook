@@ -275,6 +275,7 @@ local mini, miniTex, mask = nil, {}, nil
 local HOLE = "Interface\\AddOns\\PintsQuestBook\\Hole"
 local holes = {}
 local spots, spotsAt = {}, nil
+local spotsGen, A = 0, {}   -- (the last minimap shading: redrawn only when something changed)
 local MINI_YARDS = {
   outdoor = { [0] = 466.67, 400, 333.33, 266.67, 200, 133.33 },
   indoor  = { [0] = 300, 240, 180, 120, 80, 50 },
@@ -282,6 +283,7 @@ local MINI_YARDS = {
 
 -- all unfinished-objective spots of your quests on this continent (refreshed as the quest log changes)
 local function Collect(cont)
+  spotsGen = spotsGen + 1
   wipe(spots)
   for _, o in pairs(Patrols()) do
     local p = o.path
@@ -428,6 +430,9 @@ local function DrawMini()
         h:SetSize(1, 1); h:SetPoint("CENTER", UIParent, "BOTTOMLEFT", -500, -500)
       end
     end
+    if A.x == px and A.y == py and A.rot == rot and A.r == radius and A.h == half and A.a == alpha and A.g == spotsGen then
+      n = A.n
+    else
     for _, s in ipairs(spots) do
       local north, west = s[1] - px, s[2] - py
       if math.abs(north) < radius + R_YARDS and math.abs(west) < radius + R_YARDS then
@@ -443,7 +448,9 @@ local function DrawMini()
         t:Show()
       end
     end
-  end
+    A.x, A.y, A.rot, A.r, A.h, A.a, A.g, A.n = px, py, rot, radius, half, alpha, spotsGen, n
+    end
+  else A.x = nil end
   for i = n + 1, #miniTex do miniTex[i]:Hide() end
   -- hovering a spot: which quest it's for and what to do there. (Worked out from the drawn shading itself: each disc
   -- under the cursor, measured as a circle - no map maths to go wrong.)
@@ -503,7 +510,7 @@ local function DrawMini()
   if mini and mini.tip then mini.tip = nil; MT:Hide() end
 end
 
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("AreaOverlay:513", f)
 f.t = 0
 f:SetScript("OnUpdate", function(self, el)
   self.t = self.t + el

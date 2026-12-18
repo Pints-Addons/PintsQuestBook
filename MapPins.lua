@@ -581,7 +581,7 @@ end
 function NS.RefreshMap() if Provider and WorldMapFrame:IsShown() then Provider:RefreshAllData() end end
 -- pressing or letting go of Ctrl: world map icons start or stop taking clicks
 do
-  local cf = CreateFrame("Frame")
+  local cf = CreateFrame("Frame"); NS.PF("MapPins:584", cf)
   cf:RegisterEvent("MODIFIER_STATE_CHANGED")
   cf:SetScript("OnEvent", function(_, _, key)
     -- (Shift pressed or let go over an icon: its tooltip again, with or without the quest details)
@@ -769,7 +769,7 @@ function NS.ToggleIconMenu(anchor)
   pcall(f.RegisterEvent, f, "GLOBAL_MOUSE_DOWN")
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("MapPins:772", ev)
 ev:RegisterEvent("PLAYER_LOGIN"); ev:RegisterEvent("ADDON_LOADED"); ev:RegisterEvent("QUEST_LOG_UPDATE")
 ev:RegisterEvent("SKILL_LINES_CHANGED"); ev:RegisterEvent("PLAYER_LEVEL_UP")
 local pend
@@ -803,6 +803,7 @@ function NS.MinimapRadius()
   return (MINI_YARDS[indoor][zoom] or 266) / 2
 end
 local miniPins, near, nearAt = {}, {}, nil
+local gen, last = 0, {}   -- (the last minimap drawing: redrawn only when something changed)
 local function MiniPin(i)
   local b = miniPins[i]
   if b then return b end
@@ -887,13 +888,17 @@ end
 
 local function Draw()
   local px, py, _, cont = UnitPosition("player")
-  if not px or not Minimap:IsVisible() then for _, b in ipairs(miniPins) do b:Hide() end; return end
+  if not px or not Minimap:IsVisible() then for _, b in ipairs(miniPins) do b:Hide() end; last.x = nil; return end
   if not nearAt or nearAt[3] ~= cont or math.abs(nearAt[1] - px) > 400 or math.abs(nearAt[2] - py) > 400 then
-    Gather(cont, px, py); nearAt = { px, py, cont }
+    Gather(cont, px, py); nearAt = { px, py, cont }; gen = gen + 1
   end
   local radius = NS.MinimapRadius()
   local half = Minimap:GetWidth() / 2
   local rot = GetCVar("rotateMinimap") == "1" and GetPlayerFacing and (GetPlayerFacing() or 0) or nil
+  local mm0 = db().map
+  if last.x == px and last.y == py and last.rot == rot and last.r == radius and last.h == half and last.g == gen
+    and last.k == (mm0.miniScale or 1) and last.a == (mm0.miniAlpha or 1) then return end
+  last.x, last.y, last.rot, last.r, last.h, last.g, last.k, last.a = px, py, rot, radius, half, gen, mm0.miniScale or 1, mm0.miniAlpha or 1
   local cs, sn = rot and math.cos(rot) or 1, rot and math.sin(rot) or 0
   local n = 0
   for _, e in ipairs(near) do
@@ -925,9 +930,9 @@ local function Draw()
   end
   for i = n + 1, #miniPins do miniPins[i]:Hide() end
 end
-function NS.RefreshMinimap(force) if force then nearAt = nil end; Draw() end
+function NS.RefreshMinimap(force) if force then nearAt = nil end; last.x = nil; Draw() end
 
-local mini = CreateFrame("Frame")
+local mini = CreateFrame("Frame"); NS.PF("MapPins:935", mini)
 mini.t = 0
 mini:SetScript("OnUpdate", function(self, el)
   self.t = self.t + el
@@ -935,9 +940,9 @@ mini:SetScript("OnUpdate", function(self, el)
   self.t = 0
   if PintsQuestBookDB then Draw() end
 end)
-local miniEv = CreateFrame("Frame")
+local miniEv = CreateFrame("Frame"); NS.PF("MapPins:943", miniEv)
 for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA" }) do miniEv:RegisterEvent(e) end
-miniEv:SetScript("OnEvent", function() C_Timer.After(0.7, function() nearAt = nil end) end)
+miniEv:SetScript("OnEvent", function() C_Timer.After(0.7, function() nearAt = nil; last.x = nil end) end)
 
 ---------------------------------------------------------------- the game's own quest areas on the world map
 -- Hovering a quest's shaded area (or its "..." icon) shows the game's "[56] Title / - 0/30 ..." tooltip: hold Shift there
@@ -986,7 +991,7 @@ do
   GameTooltip:HookScript("OnShow", Add)
   GameTooltip:HookScript("OnTooltipCleared", function(tt) tt.pqbDone = nil end)
   -- (Shift pressed or let go while it's showing: redraw it with or without the details)
-  local f = CreateFrame("Frame")
+  local f = CreateFrame("Frame"); NS.PF("MapPins:994", f)
   f:RegisterEvent("MODIFIER_STATE_CHANGED")
   f:SetScript("OnEvent", function(_, _, key)
     if (key ~= "LSHIFT" and key ~= "RSHIFT") or not (GameTooltip:IsShown() and GameTooltip.pqbArea) then return end

@@ -85,7 +85,7 @@ function NS.SayProgress(msg, chan)
   pcall(SendChatMessage, msg, chan)
 end
 do
-  local rf = CreateFrame("Frame"); rf:RegisterEvent("PLAYER_REGEN_ENABLED")
+  local rf = CreateFrame("Frame"); NS.PF("Announce:88", rf); rf:RegisterEvent("PLAYER_REGEN_ENABLED")
   rf:SetScript("OnEvent", function()
     C_Timer.After(1, function()
       if InCombatLockdown() then return end
@@ -123,7 +123,7 @@ local function Scan(quiet)
   for id in pairs(snap) do if not ids[id] then snap[id] = nil end end
 end
 
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("Announce:126", f)
 for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "UNIT_QUEST_LOG_CHANGED" }) do pcall(f.RegisterEvent, f, e) end
 local pending
 f:SetScript("OnEvent", function(_, e, unit)

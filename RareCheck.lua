@@ -160,7 +160,7 @@ local function Enter()
 	end
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("RareCheck:163", ev)
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "NAME_PLATE_UNIT_ADDED", "UPDATE_MOUSEOVER_UNIT",
 	"PLAYER_TARGET_CHANGED", "PLAYER_REGEN_ENABLED" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e, unit)

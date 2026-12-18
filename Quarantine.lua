@@ -20,7 +20,7 @@ local function Apply(show)
 		end
 	end
 end
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("Quarantine:23", f)
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(self, _, name)
 	if name ~= ADDON then return end

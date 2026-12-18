@@ -49,7 +49,7 @@ local function BestChoice()
   return best, bestPct
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Auto:52", ev)
 for _, e in ipairs({ "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_ACCEPT_CONFIRM" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
@@ -169,7 +169,7 @@ do
   NS.EndTalk = EndTalk
   if PIM and next(WATCH) then
     local stale, acc = 0, 0
-    local w = CreateFrame("Frame")
+    local w = CreateFrame("Frame"); NS.PF("Auto:172", w)
     w:SetScript("OnUpdate", function(_, el)
       acc = acc + el
       if acc < 0.25 then return end

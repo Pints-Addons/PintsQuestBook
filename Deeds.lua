@@ -353,7 +353,7 @@ local function ZoneIdByName(n)
   return ZONE_BY_NAME[n]
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Deeds:356", ev)
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
   "PLAYER_MONEY", "SKILL_LINES_CHANGED", "UPDATE_FACTION", "PLAYER_PVP_KILLS_CHANGED", "TIME_PLAYED_MSG", "COMBAT_LOG_EVENT_UNFILTERED",
   "ENCOUNTER_END" }) do

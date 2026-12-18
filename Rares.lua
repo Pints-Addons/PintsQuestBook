@@ -26,6 +26,38 @@ NS.RARE_SKULL = SKULL
 ---------------------------------------------------------------- data index
 local byZone, zoneOf, built
 local function R() return _G.PintsRareData end
+-- an item the game hadn't sent yet when the rares were set up shows as "item 282711": ask again whenever it's shown,
+-- and take its name the moment the game has it (and, a little after logging in, ask for all of them a few at a time)
+local GII = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local function Info(D, id)
+  local info = D.items[id]
+  if info and type(info[1]) == "string" and info[1]:find("^item %d+$") then
+    local n, _, q = GII(id)
+    if n then info[1] = n; if q then info[2] = q end
+    elseif C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+  end
+  return info
+end
+NS.RareItemInfo = Info
+do
+  local f = CreateFrame("Frame"); NS.PF("Rares:43", f)
+  f:RegisterEvent("PLAYER_LOGIN")
+  f:SetScript("OnEvent", function()
+    C_Timer.After(15, function()
+      local D = R(); if not D or not D.items then return end
+      local todo = {}
+      for id, info in pairs(D.items) do if type(info[1]) == "string" and info[1]:find("^item %d+$") then todo[#todo + 1] = id end end
+      local k = 0
+      local function Batch()
+        for _ = 1, 15 do k = k + 1; local id = todo[k]; if not id then return end; Info(D, id) end
+        C_Timer.After(1, Batch)
+      end
+      Batch()
+      -- a second pass picks up the names that came in
+      C_Timer.After(#todo / 15 + 10, function() for _, id in ipairs(todo) do Info(D, id) end end)
+    end)
+  end)
+end
 local function Points(r) return r[7] end
 local function BuildIndex()
   built = true
@@ -256,7 +288,7 @@ function NS.RenderRares()
     local i = (k + 1) / 2
     local lr = LootRow(i)
     local item, pct = loot[k], loot[k + 1]
-    local info = D.items[item]
+    local info = Info(D, item)
     lr.item = item
     lr.icon:SetTexture((GetItemIcon and GetItemIcon(item)) or "Interface\\Icons\\INV_Misc_QuestionMark")
     lr.name:SetText("|cff" .. (QUALITY[info and info[2] or 2] or "ffffff") .. (info and info[1] or ("item " .. item)) .. "|r")
@@ -294,7 +326,7 @@ function NS.RareTooltip(tt, id, hint)
   if rec.seen[id] then tt:AddLine("Seen " .. Ago(rec.seen[id]), 0.8, 0.8, 0.8) end
   local loot = r[8]
   for k = 1, math.min(#loot, 10), 2 do
-    local info = D.items[loot[k]]
+    local info = Info(D, loot[k])
     if info then tt:AddDoubleLine("|cff" .. (QUALITY[info[2]] or "ffffff") .. info[1] .. "|r", (loot[k + 1] >= 1 and math.floor(loot[k + 1] + 0.5) or loot[k + 1]) .. "%", 1, 1, 1, 0.7, 0.7, 0.7) end
   end
   if hint ~= false then tt:AddLine(hint or "Click: point the arrow   Shift-click: open in the Quest Book", 0.5, 0.5, 0.5) end
@@ -366,7 +398,7 @@ local function Alert(id, unit)
   b.id = id
   b.name:SetText("|cffff8020Rare:|r " .. r[1])
   local loot = r[8]
-  local best = loot[1] and D.items[loot[1]]
+  local best = loot[1] and Info(D, loot[1])
   b.sub:SetText("Level " .. LevelText(r) .. (best and ("  -  can drop |cff" .. (QUALITY[best[2]] or "ffffff") .. best[1] .. "|r") or "") .. ((type(issecretvalue) == "function") and "  -  click, then Enter, to target" or (InCombatLockdown() and "" or "  -  click to target")))
   targetBtn.rareName = r[1]
   if not InCombatLockdown() then targetBtn:SetAttribute("macrotext", "/cleartarget\n/targetexact " .. r[1]); targetBtn:Show() end
@@ -406,7 +438,7 @@ local function Look(unit)
     if not Known(UnitIsTapDenied(unit)) then CountKill(guid, id) end   -- yours (or your group's), not someone else's
   end
 end
-local poll = CreateFrame("Frame")
+local poll = CreateFrame("Frame"); NS.PF("Rares:441", poll)
 local acc = 0
 poll:SetScript("OnUpdate", function(_, dt)
   if watching <= 0 then return end
@@ -415,7 +447,7 @@ poll:SetScript("OnUpdate", function(_, dt)
   for i = 1, 40 do if UnitExists("nameplate" .. i) then Look("nameplate" .. i) end end
 end)
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Rares:450", ev)
 ev:RegisterEvent("NAME_PLATE_UNIT_ADDED"); ev:RegisterEvent("PLAYER_TARGET_CHANGED"); ev:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED"); ev:RegisterEvent("LOOT_OPENED")
 if not SECRET then ev:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED") end   -- off-limits to add-ons on the modern client

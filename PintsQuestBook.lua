@@ -368,7 +368,7 @@ local function WarmLocate()
     for k = 1, #m, 3 do pts[#pts + 1] = { m[k], m[k + 1], m[k + 2] } end
   end
   local i = 0
-  local w = CreateFrame("Frame")
+  local w = CreateFrame("Frame"); NS.PF("PintsQuestBook:371", w)
   w:SetScript("OnUpdate", function(self)
     local t0 = debugprofilestop and debugprofilestop() or 0
     locBudget.warming = true
@@ -410,18 +410,43 @@ function NS.MapCheck()
 end
 
 -- zone map position (0-100) -> continent and world position, in the same axis order as our data
+-- (a zone map is a flat rectangle on its continent, so the game is asked for three corners once per map and the rest is
+-- plain arithmetic: asking the game every time made two throwaway vectors per point - tens of MB at login, and stutter)
+local m2w = {}
+local function Corner(mapID, x, y)
+  local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x, y))
+  if ok and v then local a, b = v:GetXY(); return cont, a, b end
+end
 function NS.MapToWorld(mapID, x, y)
   ResolveOrder()
   if not apiOrder then return end
-  local ok, cont, v = pcall(C_Map.GetWorldPosFromMapPos, mapID, CreateVector2D(x / 100, y / 100))
-  if not (ok and v) then return end
-  local a, b = v:GetXY()
+  local t = m2w[mapID]
+  if t == nil then
+    local c0, a0, b0 = Corner(mapID, 0, 0)
+    local c1, a1, b1 = Corner(mapID, 1, 0)
+    local c2, a2, b2 = Corner(mapID, 0, 1)
+    if c0 and c1 and c2 and c0 == c1 and c0 == c2 then
+      t = { c0, a0, a1 - a0, a2 - a0, b0, b1 - b0, b2 - b0 }
+    else
+      t = false
+    end
+    m2w[mapID] = t
+  end
+  local cont, a, b
+  if t then
+    local u, w = x / 100, y / 100
+    cont, a, b = t[1], t[2] + u * t[3] + w * t[4], t[5] + u * t[6] + w * t[7]
+  else
+    -- (a map the corners didn't work for: ask the game for this point)
+    cont, a, b = Corner(mapID, x / 100, y / 100)
+    if not cont then return end
+  end
   if apiOrder == 2 then a, b = b, a end
   return cont, a, b
 end
 -- WoW Forever: mailboxes where Wowhead's WoW Forever database has them (TownData.lua), in place of the old list
 do
-  local f = CreateFrame("Frame")
+  local f = CreateFrame("Frame"); NS.PF("PintsQuestBook:424", f)
   f:RegisterEvent("PLAYER_LOGIN")
   f:SetScript("OnEvent", function()
     local T = _G.PintsTownData
@@ -503,7 +528,7 @@ function NS.ItemSource(questID, name)
         elseif C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
       end
       itemID = NS.madeNames[name]
-      local f = CreateFrame("Frame")
+      local f = CreateFrame("Frame"); NS.PF("PintsQuestBook:506", f)
       f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
       local pend
       f:SetScript("OnEvent", function(_, _, id, ok)
@@ -609,7 +634,7 @@ local function WarmDone()
   local ids = {}
   for id in pairs(NS.Valid or {}) do ids[#ids + 1] = id end
   local i = 0
-  local w = CreateFrame("Frame")
+  local w = CreateFrame("Frame"); NS.PF("PintsQuestBook:612", w)
   w:SetScript("OnUpdate", function(self)
     for _ = 1, 300 do
       i = i + 1
@@ -2247,7 +2272,7 @@ local function CreateWindow()
     end
   end
   NS.CloseAllForFight = CloseAll
-  local fight = CreateFrame("Frame"); fight:RegisterEvent("PLAYER_REGEN_DISABLED")
+  local fight = CreateFrame("Frame"); NS.PF("PintsQuestBook:2250", fight); fight:RegisterEvent("PLAYER_REGEN_DISABLED")
   fight:SetScript("OnEvent", CloseAll)
   -- (and a check twice a second, in case the fight's start was missed - WoW Forever doesn't always send it, e.g. when a
   -- pet or totem starts it: if you're in a fight you weren't in when you opened the book, it closes)
@@ -2849,7 +2874,7 @@ end
 NS.CheckZoneComplete = CheckZoneComplete
 
 -- let the quest log key (L) open the Storybook's Current Quests instead of Blizzard's log
-local keyOwner = CreateFrame("Frame")
+local keyOwner = CreateFrame("Frame"); NS.PF("PintsQuestBook:2852", keyOwner)
 local logButton = CreateFrame("Button", "PintsStorybookLogButton", UIParent)
 logButton:SetScript("OnClick", function() QB.Toggle("log") end)
 local bindPending
@@ -3053,7 +3078,7 @@ NS.Book = { F_TITLE = F_TITLE, F_CAP = F_CAP, F_HEAD = F_HEAD, F_ROW = F_ROW, F_
   Scroller = Scroller, Ornament = NS.Ornament, Gild = Gild, Grad = Grad, StoryButton = StoryButton, FirstChar = FirstChar }
 
 ---------------------------------------------------------------- startup + minimap button
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("PintsQuestBook:3056", ev)
 ev:RegisterEvent("ADDON_LOADED"); ev:RegisterEvent("PLAYER_LOGIN"); ev:RegisterEvent("PLAYER_LEVEL_UP"); ev:RegisterEvent("QUEST_TURNED_IN")
 ev:SetScript("OnEvent", function(self, event, arg1)
   if event == "ADDON_LOADED" then
@@ -3085,7 +3110,7 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     CheckHolidays()
     if C_Calendar and C_Calendar.OpenCalendar then
       pcall(C_Calendar.OpenCalendar)
-      local cf = CreateFrame("Frame")
+      local cf = CreateFrame("Frame"); NS.PF("PintsQuestBook:3088", cf)
       pcall(cf.RegisterEvent, cf, "CALENDAR_UPDATE_EVENT_LIST")
       cf:SetScript("OnEvent", function() CheckHolidays(); if win and win:IsShown() then Render() end end)
     end
@@ -3155,7 +3180,7 @@ do
       pcall(f.HookScript, f, "OnHyperlinkLeave", Leave)
     end
   end
-  local w = CreateFrame("Frame")
+  local w = CreateFrame("Frame"); NS.PF("PintsQuestBook:3158", w)
   w:RegisterEvent("PLAYER_LOGIN")
   w:SetScript("OnEvent", function()
     for i = 1, (NUM_CHAT_WINDOWS or 10) do Hook(_G["ChatFrame" .. i]) end

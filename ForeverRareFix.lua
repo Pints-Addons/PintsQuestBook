@@ -348,7 +348,7 @@ local function Name(id)
 	if n and not (issecretvalue and issecretvalue(n)) then return n end
 end
 local named = {}
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("ForeverRareFix:351", f)
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 f:SetScript("OnEvent", function(_, ev, item)

@@ -1433,7 +1433,7 @@ local FIX = {
 [17598]={1425,76.8,81.2},
 }
 local NEAR, SAME = 30 * 30, 10 * 10
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("ForeverTownFix:1436", f)
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function()
 	local T = _G.PintsTownData

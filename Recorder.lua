@@ -459,7 +459,7 @@ local function ScanLog()
 	if NS.Rebuild then NS.Rebuild() end
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Recorder:462", ev)
 for _, e in ipairs({ "PLAYER_LOGIN", "QUEST_DETAIL", "QUEST_COMPLETE", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "GOSSIP_SHOW", "QUEST_GREETING" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e, a1, a2, a3)
 	if e == "PLAYER_LOGIN" then

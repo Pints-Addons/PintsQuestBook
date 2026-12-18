@@ -145,7 +145,7 @@ function NS.QuestArrow(qid, quiet)
   NS.RefreshTracker()
 end
 do
-  local f = CreateFrame("Frame")
+  local f = CreateFrame("Frame"); NS.PF("Tracker:148", f)
   f:RegisterEvent("PLAYER_ENTERING_WORLD"); f:RegisterEvent("QUEST_LOG_UPDATE")
   f:SetScript("OnEvent", function(self, e)
     if e == "PLAYER_ENTERING_WORLD" then
@@ -860,7 +860,7 @@ function NS.RefreshTracker()
   PlaceItems(lineFor)
 end
 
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("Tracker:863", f)
 for _, e in ipairs({ "PLAYER_LOGIN", "ZONE_CHANGED_NEW_AREA", "QUEST_LOG_UPDATE", "QUEST_WATCH_UPDATE", "UNIT_QUEST_LOG_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN",
     "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_COOLDOWN" }) do
   pcall(f.RegisterEvent, f, e)

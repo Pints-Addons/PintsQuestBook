@@ -260,7 +260,7 @@ local ADD = {
 [-24]={"Moonwell","Mooncloth is made here",0,"moonwell",0,{1451,48.96,37.65}},
 [-25]={"Moonwell","Mooncloth is made here",0,"moonwell",0,{1443,67.67,9.84}},
 }
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("ForeverTown:263", f)
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function()
 	local T = _G.PintsTownData

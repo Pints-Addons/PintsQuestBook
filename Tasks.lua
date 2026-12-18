@@ -116,7 +116,7 @@ function NS.CheckTasks()
 	tracker:Show()
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Tasks:119", ev)
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e) if e == "PLAYER_ENTERING_WORLD" then C_Timer.After(3, NS.CheckTasks) else NS.CheckTasks() end end)
 

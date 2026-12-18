@@ -86,7 +86,7 @@ local ADD = {
 [259394]={"Snapbeak the Quick",9,9,1,1,{2521,34.4,58.4,2521,34.4,58.6,2521,34.7,57.9,2521,35,57},{285264,24.6,2,285268,20.8,2,285269,18.6,2}},
 [259398]={"Galemender Delanea",11,11,0,7,{2521,62.5,61,2521,64.1,61.7},{285254,21.5,2,285253,20.9,2,285255,17.2,2,3192,1.8,2,9756,1.8,2,6267,1.2,2,6512,1.2,2}},
 }
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("ForeverRares:89", f)
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 local named = {}

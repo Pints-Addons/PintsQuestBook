@@ -166,7 +166,7 @@ local function Loot(msg)
 	end
 end
 
-local ev = CreateFrame("Frame")
+local ev = CreateFrame("Frame"); NS.PF("Diary:169", ev)
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "TIME_PLAYED_MSG", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "LEARNED_SPELL_IN_TAB",
 	"ENCOUNTER_END", "PLAYER_DEAD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "CHAT_MSG_LOOT", "UPDATE_FACTION",
 	"SKILL_LINES_CHANGED", "PLAYER_GUILD_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end

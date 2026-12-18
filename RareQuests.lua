@@ -80,6 +80,6 @@ local function KeepQuestDrops()
 	end
 end
 KeepQuestDrops()
-local f = CreateFrame("Frame")
+local f = CreateFrame("Frame"); NS.PF("RareQuests:83", f)
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function() C_Timer.After(0, KeepQuestDrops) end)

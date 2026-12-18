@@ -149,7 +149,7 @@ function NS.ClearArrow()
 	Saved(false)
 	if arrow then arrow:Hide() end
 end
-local restore = CreateFrame("Frame")
+local restore = CreateFrame("Frame"); NS.PF("Finder:152", restore)
 restore:RegisterEvent("PLAYER_ENTERING_WORLD")
 restore:SetScript("OnEvent", function()
 	if target then return end
@@ -195,7 +195,7 @@ local function CheckCorpse(tries)
 	end
 end
 NS.CheckCorpse = CheckCorpse
-local corpse = CreateFrame("Frame")
+local corpse = CreateFrame("Frame"); NS.PF("Finder:198", corpse)
 for _, e in ipairs({ "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_DEAD", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do pcall(corpse.RegisterEvent, corpse, e) end
 corpse:SetScript("OnEvent", function() C_Timer.After(0.5, CheckCorpse) end)
 
