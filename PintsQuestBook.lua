@@ -2442,6 +2442,50 @@ local function CreateWindow()
   win.zoneBar:SetColorTexture(RUBRIC[1], RUBRIC[2], RUBRIC[3], 0.85)
   win.checks = { Check(win.zoneL, "Hide completed", "hideDone", 18, -90), Check(win.zoneL, "Other faction", "otherFaction", 136, -90),
     Check(win.zoneL, "Low-level", "showLow", 240, -90), Check(win.zoneL, "Hide chain steps", "hideChain", 326, -90) }
+  -- "Key": hover for what the list's colours, numbers and marks mean (shown and hidden with the boxes beside it)
+  do
+    local key = CreateFrame("Button", nil, win.zoneL)
+    key:SetSize(34, 16); key:SetPoint("TOPRIGHT", -20, -92)
+    key.t = key:CreateFontString(nil, "OVERLAY", F_SMALL); key.t:SetPoint("RIGHT"); key.t:SetText("|cff7a1a10Key|r")
+    local function Disc(r, g, b, n, dark)
+      return ("|TInterface\\CHARACTERFRAME\\TempPortraitAlphaMask:14:14:0:0:64:64:0:64:0:64:%d:%d:%d|t"):format(r * 255, g * 255, b * 255)
+        .. " " .. (dark and "|cff2a1a08" or "|cffffffff") .. n .. "|r"
+    end
+    local function Ic(path) return "|T" .. path .. ":14:14|t" end
+    key:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+      GameTooltip:AddLine("Key")
+      GameTooltip:AddLine("Chains", 1, 0.82, 0)
+      GameTooltip:AddDoubleLine(Disc(GOLD[1], GOLD[2], GOLD[3], "2", true), "the step you're on (in your log)", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine(Disc(0.18, 0.48, 0.18, "1"), "a step you've done", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine(Disc(0.30, 0.22, 0.12, "3"), "a step still to come", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddLine("The gold line joins a chain's steps; indented steps need the one above first.", 0.8, 0.8, 0.8, true)
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine("Level in brackets - how hard for you now", 1, 0.82, 0)
+      for _, b in ipairs({ { "impossible", "far above you" }, { "verydifficult", "a few levels above you" }, { "difficult", "around your level" },
+        { "standard", "a little below you" }, { "trivial", "low level (little XP)" } }) do
+        local c = BAND_COLOR[b[1]]
+        GameTooltip:AddDoubleLine(("|cff%02x%02x%02x[45]|r"):format(math.min(255, c[1] * 330 + 40), math.min(255, c[2] * 330 + 40), math.min(255, c[3] * 330 + 40)), b[2], 1, 1, 1, 1, 1, 1)
+      end
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine("Quest names", 1, 0.82, 0)
+      GameTooltip:AddDoubleLine("|cff6fa8ffBlue|r", "in your quest log (blue mark at the edge)", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine("|cff40d040Green|r", "ready to hand in (green mark)", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine("|cffffffffDark ink|r", "you can take it", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine("|cff9a8f80Faded|r", "done, passed, too high, or an earlier step first", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine("|cffe05050(Dungeon)|r", "done inside a dungeon, raid or with a group", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine("|cff6fa8ff+2|r", "party members on it too", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine("Marks on the right", 1, 0.82, 0)
+      GameTooltip:AddDoubleLine(Ic(STATUS_ICON.available), "available - go get it", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine(Ic(STATUS_ICON.log), "in your log, not finished", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine(Ic(STATUS_ICON.ready), "finished - hand it in", 1, 1, 1, 1, 1, 1)
+      GameTooltip:AddDoubleLine(Ic(STATUS_ICON.done), "completed", 1, 1, 1, 1, 1, 1)
+      GameTooltip:Show()
+    end)
+    key:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    win.checks[#win.checks + 1] = key
+  end
   win.seal = win.zoneL:CreateFontString(nil, "OVERLAY", F_CHAPTER); win.seal:SetPoint("TOPRIGHT", -22, -40)
   win.seal:SetTextColor(0.10, 0.40, 0.10); win.seal:SetText("~ Chapter complete ~")
   win.blizzLog = StoryButton(win.zoneL, "Blizzard's quest log", 160, 20); win.blizzLog:SetPoint("TOPRIGHT", -18, -88)

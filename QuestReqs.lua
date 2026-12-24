@@ -698,7 +698,12 @@ PintsQuestReqs = { q = {
 -- (added by hand, from Wowhead: Martek the Exiled is only offered once Salt Flat Venom and Hardened Shells are handed in)
 [90001]={8,1104,0,0,0,0},
 [90002]={8,1105,0,0,0,0},
-[90003]={-1,90001,90002,0,0,0}
+[90003]={-1,90001,90002,0,0,0},
+-- (Report Back to Fizzlebub: Kravel only offers it once the gnome or the goblin crew has had its Fool's Stout)
+[90004]={8,1120,0,0,0,0},
+[90005]={8,1121,0,0,0,0},
+[90006]={-2,90004,90005,0,0,0}
 } }
 -- (requirements added by hand, beyond the CMaNGOS data)
 PintsQuestReqs.q[1106] = PintsQuestReqs.q[1106] or {0,0,0,0,0,0,90003}
+PintsQuestReqs.q[1122] = PintsQuestReqs.q[1122] or {0,0,0,0,0,0,90006}

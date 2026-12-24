@@ -1,5 +1,12 @@
 Pint's Quest Book - Changelog
 
+v1.9.35
+- Report Back to Fizzlebub (Kravel Koalbeard, Shimmering Flats) only shows once you've done Get the Gnomes Drunk or Get
+  the Goblins Drunk - it showed as available to anyone level 35 and up.
+- Tracker: each zone's name shows how many quests you have there - Stranglethorn Vale (13) - folded zones too.
+- Zone pages: a "Key" beside the boxes at the top - hover it for what the step numbers, level colours, quest name
+  colours and the marks on the right mean.
+
 v1.9.34
 - Rares (WoW Forever): loot the game hadn't sent when the book set up its rares showed as "item 282711" in the alert,
   the tooltip and the Rares page. It's asked for again whenever it's shown, and all of them a few at a time shortly after

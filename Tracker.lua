@@ -636,9 +636,10 @@ function NS.RefreshTracker()
   -- every quest in the log counts toward the total, even in zones folded away here or in the game's quest log
   local count, total, zone = 0, 0, nil
   local zones, anyFolded = {}, false
+  local zcount = {}     -- quests under each zone header (folded ones too), shown after its name
   for i = 1, n do
     local title, level, _, isHeader, _, isComplete, _, qid = GetQuestLogTitle(i)
-    if not isHeader and title then total = total + 1 end
+    if not isHeader and title then total = total + 1; if zone then zcount[zone] = (zcount[zone] or 0) + 1 end end
     if isHeader then
       zone = title
       rows[#rows + 1] = { header = title }
@@ -742,7 +743,7 @@ function NS.RefreshTracker()
   -- drop zone headers that ended up with nothing under them (except collapsed ones, which stay clickable)
   if type(numQuests) == "number" and numQuests > total then total = numQuests end
   T.title:SetText(("Quests  |cffd0d0d0%d/%d|r"):format(total, MAX_QUESTLOG_QUESTS or 20))
-  T.zones, T.anyFolded = zones, anyFolded
+  T.zones, T.anyFolded, T.zcount = zones, anyFolded, zcount
   T.all.tex:SetTexture(anyFolded and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
   T.min.tex:SetTexture(d.trackerMin and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
   for _, b in ipairs(btns) do b:Hide() end
@@ -811,7 +812,8 @@ function NS.RefreshTracker()
       local col = d.trackerZones and d.trackerZones[row.header]
       b.text:SetPoint("LEFT", 0, 0); b.text:SetPoint("RIGHT", 0, 0)
       -- zone names in blue (folded ones a softer blue)
-      b.text:SetText((col and "|cff7f9fd0+ " or "|cff4fa8ff") .. row.header .. "|r")
+      local zn = T.zcount and T.zcount[row.header]
+      b.text:SetText((col and "|cff7f9fd0+ " or "|cff4fa8ff") .. row.header .. "|r" .. (zn and ("  |cff9a9a9a(" .. zn .. ")|r") or ""))
       b.tog:Hide()
       PlaceTimer(b, nil)
     elseif row.chain and row.chain > 0 then
