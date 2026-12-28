@@ -164,9 +164,12 @@ function NS.DrawMapAreas()
           if p.note then GameTooltip:AddLine("     " .. p.note, 0.6, 0.6, 0.6) end
         else
           local txt = p.obj
+          -- ("Smuggled Goods (Eastsea Buccaneer)": the objective's line, then who drops it)
+          local base, from = (p.obj or ""):match("^(.-)%s*(%b())%s*$")
+          base = base or p.obj
           for j = 1, (p.index and GetNumQuestLeaderBoards and GetNumQuestLeaderBoards(p.index) or 0) do
             local t = GetQuestLogLeaderBoard(j, p.index)
-            if type(t) == "string" and p.obj and t:find(p.obj, 1, true) then txt = t; break end
+            if type(t) == "string" and base and t:find(base, 1, true) then txt = t .. (from and ("  |cff9a9a9a" .. from .. "|r") or ""); break end
           end
           if txt then GameTooltip:AddLine("     - " .. txt, 1, 1, 1) end
         end
@@ -311,8 +314,32 @@ local function Collect(cont)
 end
 function NS.RefreshAreaSpots() spotsAt = nil end
 -- /qb areas: where the nearest quest-area spots are, worked out both ways (for checking the map against the minimap)
-function NS.AreaDebug()
+-- /qb areas <part of a quest's name>: that quest alone - whether the book has areas for it, and where each one lands
+function NS.AreaDebug(filter)
   local P = function(m) print("|cffd4a24cQuest Book areas:|r " .. m) end
+  if filter then
+    local found = false
+    for qid, q in pairs(NS.LogQuests and NS.LogQuests() or {}) do
+      if type(q.title) == "string" and q.title:lower():find(filter, 1, true) then
+        found = true
+        local objs = _G.PintsQuestAreas and _G.PintsQuestAreas[qid]
+        P(("%s (%d): %s, %d objective area%s%s"):format(q.title, qid, q.complete and "complete" or "not complete", objs and #objs or 0,
+          (objs and #objs == 1) and "" or "s", objs and "" or " - the book has none"))
+        for _, o in ipairs(objs or {}) do
+          local done = NS.ObjectiveDone and NS.ObjectiveDone(q.index, o[1])
+          local zn, mid, x, y = NS.Locate(o[2], o[3], o[4])
+          P(("  %s: %s, %d spots; first %s/%.0f/%.0f -> %s %s %.1f, %.1f"):format(tostring(o[1]), done and "DONE (hidden)" or "shown",
+            math.floor((#o - 1) / 3), tostring(o[2]), o[3] or 0, o[4] or 0, tostring(mid), tostring(zn), x or -1, y or -1))
+        end
+        for j = 1, (GetNumQuestLeaderBoards and GetNumQuestLeaderBoards(q.index) or 0) do
+          local t, _, fin = GetQuestLogLeaderBoard(j, q.index)
+          P(("  objective %d: %s%s"):format(j, tostring(t), fin and " (finished)" or ""))
+        end
+      end
+    end
+    if not found then P("no quest in your log matches \"" .. filter .. "\".") end
+    return
+  end
   local py, px, _, cont = UnitPosition("player")
   if not py or (issecretvalue and (issecretvalue(py) or issecretvalue(px))) then P("the game won't give your position here."); return end
   local mapID = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")

@@ -126,10 +126,10 @@ do
 	for id, prev in pairs({ [79980] = 79192, [79974] = 79980, [79975] = 79974, [79976] = 79975 }) do C[id] = C[id] or prev end
 	local R = PintsQuestReqs
 	if R and R.c and R.q then
-		R.c[90004] = R.c[90004] or { 8, 79007, 0, 0, 0, 0 }
-		R.c[90005] = R.c[90005] or { 8, 79008, 0, 0, 0, 0 }
-		R.c[90006] = R.c[90006] or { -2, 90004, 90005, 0, 0, 0 }
-		R.q[79192] = R.q[79192] or { 0, 0, 0, 0, 0, 0, 90006 }
+		R.c[90104] = R.c[90104] or { 8, 79007, 0, 0, 0, 0 }
+		R.c[90105] = R.c[90105] or { 8, 79008, 0, 0, 0, 0 }
+		R.c[90106] = R.c[90106] or { -2, 90104, 90105, 0, 0, 0 }
+		R.q[79192] = R.q[79192] or { 0, 0, 0, 0, 0, 0, 90106 }
 	end
 end
 
@@ -145,3 +145,35 @@ do
 		R.q[99153] = R.q[99153] or { 0, 0, 0, 0, 0, 0, 90012 }
 	end
 end
+
+-- Riverglades (Horde), checked against the Series on each quest's Wowhead page (December 26, 2026). These replace
+-- the steps guessed from the givers, some of which were wrong or missing - quests showed on the map before the game
+-- would give them (Clugfist's Decree, Might Makes Right, Rumblings of Discontent, Stick 'Em...).
+--   Twilight Missives > Digging for Answers > The Purple Ones > (Purple Ones at Clubtoe + Sickening Lights) >
+--   Twilight No More! > Spread the Word > Land of Giants > (Might Makes Right + Unworthy Champion) > Clugfist's Decree >
+--   The Wayward Warrior > Rumblings of Discontent > Rise Up! > Death to the Executioner
+--   Borrowed Blades > The Goblin Trader > Smuggler's Paradise > Smuggler's Special;  Fetch 'n' Fletch > Stick 'Em
+-- From Da'grosh (no series on Wowhead; the Alliance side's twin chain is Carving a Path > Bring Me His Head):
+-- Break Their Chains after The Wayward Warrior, Bring Me His Head after Carving a Path. The Monster Surfaces (the
+-- sea monster) after It Takes Guts.
+for id, prev in pairs({
+	[93976] = 93788, [95417] = 94727, [95601] = 95417, [95602] = 95417, [95427] = 95601, [95424] = 95420, [95425] = 95420,
+	[95428] = 95424, [95431] = 94744, [95955] = 95951, [94748] = 94744, [94768] = 94745, [95267] = 95261,
+}) do C[id] = prev end
+do
+	local R = PintsQuestReqs
+	if R and R.c and R.q then
+		-- both side quests before the next step: Twilight No More! needs Sickening Lights too, Clugfist's Decree needs
+		-- Unworthy Champion too
+		R.c[90020] = R.c[90020] or { 8, 95602, 0, 0, 0, 0 }
+		R.q[95427] = R.q[95427] or { 0, 0, 0, 0, 0, 0, 90020 }
+		R.c[90021] = R.c[90021] or { 8, 95425, 0, 0, 0, 0 }
+		R.q[95428] = R.q[95428] or { 0, 0, 0, 0, 0, 0, 90021 }
+	end
+end
+
+-- givers Wowhead places that players don't find offering the quest there: off the map until the game offers it to you
+-- (Recorder.lua). State Secrets has a Horde (Nazgrel, Orgrimmar) and an Alliance (Renzik, Stormwind) version; Rix
+-- Xizzix's own one in Booty Bay isn't offered to a Horde player there (seen in game, December 2026).
+PintsQuestWowhead.unseen = PintsQuestWowhead.unseen or {}
+for _, id in ipairs({ 96379 }) do table.insert(PintsQuestWowhead.unseen, id) end

@@ -2,6 +2,8 @@
 -- Generated from the CMaNGOS Classic world database (https://github.com/cmangos/classic-db, GPL).
 -- areas[questID] = { { "objective name", map, worldX, worldY, map, worldX, worldY, ... }, ... }
 PintsQuestAreas = {
+-- (by hand: Saving Yenniku - the gem is filled by stunning Yenniku at the Ruins of Aboraz, so no spawn data has it; his spot from Wowhead, Dec 2026)
+[592]={{"Filled Soul Gem (Yenniku)",0,-13648,-260,0,-13613,-272,0,-13665,-285,0,-13648,-297}},
 [6]={{"Garrick's Head",0,-9045,-450}},
 [7]={{"Kobold Vermin",0,-8775,-180,0,-8775,-135,0,-8820,-225,0,-8775,-90,0,-8775,-225,0,-8775,-270,0,-8730,-135}},
 [9]={{"Harvest Watcher",0,-10530,1665,0,-10665,1665,0,-9945,1215,0,-10170,1440,0,-10170,1170,0,-9900,1260,0,-9945,1260,0,-9945,1170,0,-10620,1575,0,-9990,1215,0,-10575,1665,0,-10530,1710,0,-10575,1755,0,-10575,1620,0,-10620,1665,0,-10665,1620,0,-10620,1710,0,-9900,1215,0,-9855,1215,0,-10215,1485,0,-10215,1395,0,-10260,1395,0,-10260,1485,0,-10215,1125,0,-10125,1125,0,-10260,1530,0,-10170,1125,0,-10125,1170,0,-10305,1440,0,-10170,1080}},

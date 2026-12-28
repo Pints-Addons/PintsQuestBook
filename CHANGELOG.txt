@@ -1,5 +1,36 @@
 Pint's Quest Book - Changelog
 
+v1.9.36
+- Riverglades (Horde): quest chains checked against Wowhead's Series for every quest in the zone. Steps that were
+  wrong or missing made quests show on the map before the game would give them - Clugfist's Decree, Might Makes
+  Right, Unworthy Champion, Rumblings of Discontent, The Purple Ones, Stick 'Em, The Goblin Trader, Break Their Chains,
+  Bring Me His Head and The Monster Surfaces now wait for the step before them.
+- Objective areas for drops are named for the item, with who drops it: "Smuggled Goods (Eastsea Buccaneer)". The
+  shading for an item goes away once you have enough of it (it stayed while the kill count wasn't an objective), and
+  the map tooltip shows your count and who drops it.
+- Bristle Hills Bandits: its Stolen Ore spots were in Redridge Mountains (Wowhead's map) - now the gnolls in the
+  Riverglades. Gnoll Infestation and Snargl's Snout lost their stray Redridge spots too.
+- Objectives the book has no spot for (Wowhead has none either - Briny Seafood Stew, Rotflesh Mushroom, Eastsea Powder
+  Keg...): wherever your count goes up, the spot is written down and shaded from then on, for all your characters.
+  /qb spots clear forgets them.
+- An OOX of Your Own (Oglethorpe Obnoticus, Booty Bay) only shows once all three OOX robots are rescued (Tanaris,
+  the Hinterlands, Feralas) - it showed to anyone level 40 and up.
+- State Secrets (Alcaz Prison): Rix Xizzix's version in Booty Bay is off the map - he doesn't offer it there. Horde get
+  it from Nazgrel in Orgrimmar, Alliance from Renzik in Stormwind. (It comes back if the game ever offers it to you.)
+  (The list of givers players couldn't find was being applied before WoW Forever's own quests were added, so it
+  never took effect.)
+- Saving Yenniku (Stranglethorn Vale): Yenniku's spot at the Ruins of Aboraz (39, 58) is shaded on the map - it had none
+  (the gem is filled on him, not dropped).
+- Quest colours: yellow is gone (its see-through areas couldn't be seen on yellow-green ground like Stranglethorn's) -
+  quests that had it are deep teal now.
+- /qb areas <quest name>: whether the book has areas for that quest, where they land and the objective text.
+- Enticing Negolash (the Ruined Lifeboat by Booty Bay) only shows while you carry a Barbecued Buzzard Wing and a
+  Junglevine Wine - the boat doesn't offer it otherwise.
+- Fix: the Stepping Stones chain's first step (Pocket Litter) was waiting on the Fizzlebub quests instead of its own
+  steps (two hand-made requirements shared a number since 1.9.35).
+- Jom-jom's Escape: Jom-jom waits at the back of the Twilight cave in the Riverglades (about 72.9, 24.2 - the way in is at
+  76.6, 26.7), not out by the camp where the map had him (Wowhead's spot; players there say the same).
+
 v1.9.35
 - Report Back to Fizzlebub (Kravel Koalbeard, Shimmering Flats) only shows once you've done Get the Gnomes Drunk or Get
   the Goblins Drunk - it showed as available to anyone level 35 and up.

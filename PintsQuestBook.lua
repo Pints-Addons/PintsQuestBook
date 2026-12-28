@@ -3059,8 +3059,9 @@ SlashCmdList.PINTSQUESTBOOK = function(msg)
     db.hidden = {}; BuildIndex(); QB.Refresh()
     print(("|cffd4a24cQuest Book|r: %d hidden quest%s restored."):format(n, n == 1 and "" or "s")); return
   end
+  if msg == "spots clear" then local n = NS.ClearObjectiveSpots and NS.ClearObjectiveSpots() or 0; print(("|cffd4a24cQuest Book|r: forgot the objective spots you found for %d quest%s."):format(n, n == 1 and "" or "s")); return end
   if msg == "classic" then if NS.ToggleUnconfirmed then NS.ToggleUnconfirmed() else print("|cffd4a24cQuest Book|r: nothing is hidden outside WoW Forever.") end; return end
-  if msg == "areas" then if NS.AreaDebug then NS.AreaDebug() end; return end
+  if msg == "areas" or msg:find("^areas ") then if NS.AreaDebug then NS.AreaDebug(msg:match("^areas%s+(.+)$")) end; return end
   if msg == "rares" or msg:match("^rares ") then if NS.RareCheckCommand then NS.RareCheckCommand((rawMsg:match("^%s*[Rr][Aa][Rr][Ee][Ss]%s+(.+)$"))) end; return end
   if msg == "unstick" then print("|cffd4a24cQuest Book|r: " .. ((NS.EndTalk and NS.EndTalk(true)) and "ended the talk with the NPC - click them again." or "no talk with an NPC was open.")); return end
   if msg:match("^rec") then if NS.RecorderCmd then NS.RecorderCmd(msg:match("^rec%a*%s*(.*)$")) end; return end

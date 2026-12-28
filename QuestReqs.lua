@@ -707,3 +707,13 @@ PintsQuestReqs = { q = {
 -- (requirements added by hand, beyond the CMaNGOS data)
 PintsQuestReqs.q[1106] = PintsQuestReqs.q[1106] or {0,0,0,0,0,0,90003}
 PintsQuestReqs.q[1122] = PintsQuestReqs.q[1122] or {0,0,0,0,0,0,90006}
+-- (An OOX of Your Own, Oglethorpe Obnoticus in Booty Bay: only once all three OOX robots are home - Tanaris, the
+-- Hinterlands and Feralas. Wowhead.)
+PintsQuestReqs.c[90030] = {8,648,0,0,0,0}; PintsQuestReqs.c[90031] = {8,836,0,0,0,0}; PintsQuestReqs.c[90032] = {8,2767,0,0,0,0}
+PintsQuestReqs.c[90033] = {-1,90030,90031,90032,0,0}
+PintsQuestReqs.q[3721] = PintsQuestReqs.q[3721] or {0,0,0,0,0,0,90033}
+-- (Enticing Negolash, the Ruined Lifeboat south of Booty Bay: a hand-in - the boat only offers it while you carry a
+-- Barbecued Buzzard Wing and a Junglevine Wine)
+PintsQuestReqs.c[90034] = {2,4457,1,0,0,0}; PintsQuestReqs.c[90035] = {2,4595,1,0,0,0}
+PintsQuestReqs.c[90036] = {-1,90034,90035,0,0,0}
+PintsQuestReqs.q[619] = PintsQuestReqs.q[619] or {0,0,0,0,0,0,90036}

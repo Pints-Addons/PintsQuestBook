@@ -7,8 +7,9 @@ local ADDON, NS = ...
 local function db() return NS.DB and NS.DB() end
 local function CK() return ((GetUnitName and GetUnitName("player", false) or UnitName("player")) or "?") .. "-" .. (NS.Realm() or "?") end
 
+-- (no yellow: a see-through yellow area vanished on yellow-green ground like Stranglethorn - the 4th colour is a deep teal)
 local PALETTE = {
-  { 1.00, 0.25, 0.25 }, { 0.25, 0.60, 1.00 }, { 0.30, 0.95, 0.30 }, { 1.00, 0.82, 0.10 }, { 0.80, 0.35, 1.00 },
+  { 1.00, 0.25, 0.25 }, { 0.25, 0.60, 1.00 }, { 0.30, 0.95, 0.30 }, { 0.00, 0.55, 0.60 }, { 0.80, 0.35, 1.00 },
   { 1.00, 0.55, 0.10 }, { 0.20, 0.95, 0.95 }, { 1.00, 0.45, 0.75 }, { 0.75, 1.00, 0.35 }, { 0.95, 0.95, 0.95 },
 }
 NS.QUEST_PALETTE = PALETTE
@@ -59,7 +60,8 @@ function NS.HasAreas(qid) return _G.PintsQuestAreas and _G.PintsQuestAreas[qid] 
 -- objectives still to do, by matching the quest log's objective lines to our objective names
 local function Unfinished(index, name)
   local nb = GetNumQuestLeaderBoards and GetNumQuestLeaderBoards(index) or 0
-  local lname = name:lower()
+  -- ("Smuggled Goods (Eastsea Buccaneer)": the item, and who drops it - the item is what the objective says)
+  local lname = name:gsub("%s*%b()%s*$", ""):lower()
   for j = 1, nb do
     local txt, _, finished = GetQuestLogLeaderBoard(j, index)
     if txt and txt:lower():find(lname, 1, true) then return not finished end
